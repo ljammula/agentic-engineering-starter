@@ -1,0 +1,52 @@
+diff --git a/api/users/models.go b/api/users/models.go
+index 92581d3..2979840 100644
+--- a/api/users/models.go
++++ b/api/users/models.go
+@@ -87,6 +87,14 @@ func FindOneUser(condition interface{}) (UserModel, error) {
+ 	return model, err
+ }
+ 
++// FindOneUserByEmail finds a user by email, ignoring case.
++func FindOneUserByEmail(email string) (UserModel, error) {
++	db := common.GetDB()
++	var model UserModel
++	err := db.Where("LOWER(email) = LOWER(?)", email).First(&model).Error
++	return model, err
++}
++
+ // You could input an UserModel which will be saved in database returning with error info
+ //
+ //	if err := SaveOne(&userModel); err != nil { ... }
+diff --git a/api/users/routers.go b/api/users/routers.go
+index 0633fa7..f7ba002 100644
+--- a/api/users/routers.go
++++ b/api/users/routers.go
+@@ -88,7 +88,7 @@ func UsersRegistration(c *gin.Context) {
+ 		c.JSON(http.StatusConflict, common.NewErrorMessage("username", "has already been taken"))
+ 		return
+ 	}
+-	if _, err := FindOneUser(&UserModel{Email: userModelValidator.userModel.Email}); err == nil {
++	if _, err := FindOneUserByEmail(userModelValidator.userModel.Email); err == nil {
+ 		c.JSON(http.StatusConflict, common.NewErrorMessage("email", "has already been taken"))
+ 		return
+ 	}
+@@ -120,7 +120,7 @@ func UsersLogin(c *gin.Context) {
+ 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
+ 		return
+ 	}
+-	userModel, err := FindOneUser(&UserModel{Email: loginValidator.userModel.Email})
++	userModel, err := FindOneUserByEmail(loginValidator.userModel.Email)
+ 
+ 	if err != nil {
+ 		c.JSON(http.StatusUnauthorized, common.NewErrorMessage("credentials", "invalid"))
+@@ -167,6 +167,10 @@ func UserUpdate(c *gin.Context) {
+ 		myUserModel.Username = f.Value
+ 	}
+ 	if f := userUpdateValidator.User.Email; f.Set {
++		if other, err := FindOneUserByEmail(f.Value); err == nil && other.ID != myUserModel.ID {
++			c.JSON(http.StatusConflict, common.NewErrorMessage("email", "has already been taken"))
++			return
++		}
+ 		myUserModel.Email = f.Value
+ 	}
+ 	if f := userUpdateValidator.User.Bio; f.Set {

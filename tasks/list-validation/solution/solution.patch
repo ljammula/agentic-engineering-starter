@@ -1,0 +1,69 @@
+diff --git a/api/articles/routers.go b/api/articles/routers.go
+index 5a4c860..744f1fe 100644
+--- a/api/articles/routers.go
++++ b/api/articles/routers.go
+@@ -62,7 +62,28 @@ func ArticleCreate(c *gin.Context) {
+ 	c.JSON(http.StatusCreated, gin.H{"article": serializer.Response()})
+ }
+ 
++// validatePaging rejects a malformed limit or offset with 422 and reports
++// whether the request may go on. Absent or empty values keep the defaults.
++func validatePaging(c *gin.Context) bool {
++	if limit := c.Query("limit"); limit != "" {
++		if n, err := strconv.Atoi(limit); err != nil || n < 1 || n > 100 {
++			c.JSON(http.StatusUnprocessableEntity, common.NewErrorMessage("limit", "must be an integer between 1 and 100"))
++			return false
++		}
++	}
++	if offset := c.Query("offset"); offset != "" {
++		if n, err := strconv.Atoi(offset); err != nil || n < 0 {
++			c.JSON(http.StatusUnprocessableEntity, common.NewErrorMessage("offset", "must be a non-negative integer"))
++			return false
++		}
++	}
++	return true
++}
++
+ func ArticleList(c *gin.Context) {
++	if !validatePaging(c) {
++		return
++	}
+ 	//condition := ArticleModel{}
+ 	tag := c.Query("tag")
+ 	author := c.Query("author")
+@@ -79,6 +100,9 @@ func ArticleList(c *gin.Context) {
+ }
+ 
+ func ArticleFeed(c *gin.Context) {
++	if !validatePaging(c) {
++		return
++	}
+ 	limit := c.Query("limit")
+ 	offset := c.Query("offset")
+ 	myUserModel := c.MustGet("my_user_model").(users.UserModel)
+diff --git a/api/articles/unit_test.go b/api/articles/unit_test.go
+index f386ef0..80637fc 100644
+--- a/api/articles/unit_test.go
++++ b/api/articles/unit_test.go
+@@ -1428,8 +1428,8 @@ func TestArticleListErrorHandling(t *testing.T) {
+ 	w := httptest.NewRecorder()
+ 	r.ServeHTTP(w, req)
+ 
+-	asserts.Equal(http.StatusOK, w.Code, "List with invalid params should still return 200")
+-	asserts.Contains(w.Body.String(), `"articles"`, "Response should contain articles array")
++	asserts.Equal(http.StatusUnprocessableEntity, w.Code, "List with invalid params should return 422")
++	asserts.Contains(w.Body.String(), `"limit"`, "Response should name the invalid limit")
+ }
+ 
+ func TestArticleFeedErrorPath(t *testing.T) {
+@@ -1444,8 +1444,8 @@ func TestArticleFeedErrorPath(t *testing.T) {
+ 	w := httptest.NewRecorder()
+ 	r.ServeHTTP(w, req)
+ 
+-	asserts.Equal(http.StatusOK, w.Code, "Feed with invalid params should return 200")
+-	asserts.Contains(w.Body.String(), `"articles"`, "Response should contain articles")
++	asserts.Equal(http.StatusUnprocessableEntity, w.Code, "Feed with invalid params should return 422")
++	asserts.Contains(w.Body.String(), `"limit"`, "Response should name the invalid limit")
+ }
+ 
+ func TestArticleCreateValidation(t *testing.T) {

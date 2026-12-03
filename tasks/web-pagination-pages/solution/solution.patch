@@ -1,0 +1,102 @@
+diff --git a/web/src/pages/home/home.ui.tsx b/web/src/pages/home/home.ui.tsx
+index 9debebd..35be443 100644
+--- a/web/src/pages/home/home.ui.tsx
++++ b/web/src/pages/home/home.ui.tsx
+@@ -4,6 +4,7 @@ import { Await, Link, useFetcher, useLoaderData, useLocation } from 'react-route
+ import type { ArticlePreview } from '~shared/api/generated/schemas/articlePreview.zod';
+ import type { GetArticlesParams } from '~shared/api/generated/schemas/getArticlesParams.zod';
+ import type { MultipleArticlesResponse } from '~shared/api/generated/schemas/multipleArticlesResponse.zod';
++import { pageItems } from '~shared/lib/pagination';
+ import { formatDate } from '~shared/lib/date';
+ import { AsyncErrorCard } from '~shared/ui/async-error-card/async-error-card.ui';
+ import { Spinner } from '~shared/ui/spinner/spinner.ui';
+@@ -204,7 +205,8 @@ type HomeArticleListPaginationProps = {
+ 
+ function HomeArticleListPagination({ searchParams, articlesCount }: HomeArticleListPaginationProps) {
+   const limit = Math.max(searchParams.limit, 1);
+-  const pageOffsets = Array.from({ length: Math.ceil(articlesCount / limit) }, (_, index) => index * limit);
++  const totalPages = Math.ceil(articlesCount / limit);
++  const currentPage = Math.floor(searchParams.offset / limit) + 1;
+   const location = useLocation();
+ 
+   function buildPaginationSearchParams(offset: number) {
+@@ -213,23 +215,31 @@ function HomeArticleListPagination({ searchParams, articlesCount }: HomeArticleL
+     return `?${nextSearchParams.toString()}`;
+   }
+ 
+-  if (pageOffsets.length <= 1) {
++  if (totalPages <= 1) {
+     return null;
+   }
+ 
+   return (
+     <ul className="pagination">
+-      {pageOffsets.map((offset, pageIndex) => {
+-        const isActive = offset === searchParams.offset;
++      {pageItems(currentPage, totalPages).map((item, index, items) => {
++        if (item === '...') {
++          return (
++            <li key={`gap-after-${items[index - 1]}`} className="page-item disabled">
++              <span className="page-link">...</span>
++            </li>
++          );
++        }
++
++        const isActive = item === currentPage;
+ 
+         return (
+-          <li key={`page-${offset}`} className={isActive ? 'page-item active' : 'page-item'}>
++          <li key={`page-${item}`} className={isActive ? 'page-item active' : 'page-item'}>
+             <Link
+               className="page-link"
+-              to={{ search: buildPaginationSearchParams(offset) }}
++              to={{ search: buildPaginationSearchParams((item - 1) * limit) }}
+               aria-current={isActive ? 'page' : undefined}
+             >
+-              {pageIndex + 1}
++              {item}
+             </Link>
+           </li>
+         );
+diff --git a/web/src/shared/lib/pagination.ts b/web/src/shared/lib/pagination.ts
+new file mode 100644
+index 0000000..b64255c
+--- /dev/null
++++ b/web/src/shared/lib/pagination.ts
+@@ -0,0 +1,36 @@
++export type PageItem = number | '...';
++
++// Page numbers to show for 1-based pages: the first and last page and the
++// current one with a neighbour on each side; a gap of one page shows that
++// page, a longer gap shows '...'.
++export function pageItems(current: number, total: number): PageItem[] {
++  if (total <= 0) {
++    return [];
++  }
++
++  if (total <= 7) {
++    return Array.from({ length: total }, (_, index) => index + 1);
++  }
++
++  const page = Math.min(Math.max(current, 1), total);
++  const shown = [1, page - 1, page, page + 1, total]
++    .filter((n) => n >= 1 && n <= total)
++    .filter((n, index, all) => all.indexOf(n) === index)
++    .sort((a, b) => a - b);
++
++  const items: PageItem[] = [];
++  shown.forEach((n, index) => {
++    const previous = shown[index - 1];
++    if (previous !== undefined) {
++      const gap = n - previous - 1;
++      if (gap === 1) {
++        items.push(previous + 1);
++      } else if (gap > 1) {
++        items.push('...');
++      }
++    }
++    items.push(n);
++  });
++
++  return items;
++}

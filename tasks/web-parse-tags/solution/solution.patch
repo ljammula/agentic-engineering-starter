@@ -1,0 +1,84 @@
+diff --git a/web/src/pages/editor/actions/article-create.action.ts b/web/src/pages/editor/actions/article-create.action.ts
+index 25a4651..65505d9 100644
+--- a/web/src/pages/editor/actions/article-create.action.ts
++++ b/web/src/pages/editor/actions/article-create.action.ts
+@@ -4,16 +4,10 @@ import { createArticle } from '~shared/api/generated/fetch/articles/articles';
+ import { CreateArticleBody } from '~shared/api/generated/schemas/createArticleBody.zod';
+ import { handleApiError } from '~shared/api/handleApiError';
+ import { validateSchema } from '~shared/api/validateSchema';
++import { parseTags } from '~shared/lib/tags';
+ 
+-function parseTags(value: FormDataEntryValue | null) {
+-  if (!value) {
+-    return undefined;
+-  }
+-
+-  const tags = String(value)
+-    .split(/[\s,]+/)
+-    .map((tag) => tag.trim())
+-    .filter(Boolean);
++function parseTagList(value: FormDataEntryValue | null) {
++  const tags = parseTags(String(value ?? ''));
+ 
+   return tags.length > 0 ? tags : undefined;
+ }
+@@ -22,7 +16,7 @@ export async function articleCreateAction({ request }: ActionFunctionArgs<Router
+   const formData = await request.formData();
+   const fields = Object.fromEntries(formData);
+   const validation = validateSchema(CreateArticleBody, {
+-    article: { ...fields, tagList: parseTags(fields.tagList) },
++    article: { ...fields, tagList: parseTagList(fields.tagList) },
+   });
+ 
+   if (!validation.ok) {
+diff --git a/web/src/pages/editor/actions/article-update.action.ts b/web/src/pages/editor/actions/article-update.action.ts
+index 694efbf..da03659 100644
+--- a/web/src/pages/editor/actions/article-update.action.ts
++++ b/web/src/pages/editor/actions/article-update.action.ts
+@@ -4,16 +4,10 @@ import { updateArticle } from '~shared/api/generated/fetch/articles/articles';
+ import { UpdateArticleBody } from '~shared/api/generated/schemas/updateArticleBody.zod';
+ import { handleApiError } from '~shared/api/handleApiError';
+ import { validateSchema } from '~shared/api/validateSchema';
++import { parseTags } from '~shared/lib/tags';
+ 
+-function parseTags(value: FormDataEntryValue | null) {
+-  if (!value) {
+-    return undefined;
+-  }
+-
+-  const tags = String(value)
+-    .split(/[\s,]+/)
+-    .map((tag) => tag.trim())
+-    .filter(Boolean);
++function parseTagList(value: FormDataEntryValue | null) {
++  const tags = parseTags(String(value ?? ''));
+ 
+   return tags.length > 0 ? tags : undefined;
+ }
+@@ -27,7 +21,7 @@ export async function articleUpdateAction({ request, params }: ActionFunctionArg
+   const formData = await request.formData();
+   const fields = Object.fromEntries(formData);
+   const validation = validateSchema(UpdateArticleBody, {
+-    article: { ...fields, tagList: parseTags(fields.tagList) },
++    article: { ...fields, tagList: parseTagList(fields.tagList) },
+   });
+ 
+   if (!validation.ok) {
+diff --git a/web/src/shared/lib/tags.ts b/web/src/shared/lib/tags.ts
+new file mode 100644
+index 0000000..6d0ab2a
+--- /dev/null
++++ b/web/src/shared/lib/tags.ts
+@@ -0,0 +1,12 @@
++const MAX_TAGS = 10;
++
++// Turns the editor's free-text tags input into a tag list: split on commas and
++// whitespace, lowercase, drop empties and repeats, keep the first MAX_TAGS.
++export function parseTags(input: string): string[] {
++  const tags = input
++    .split(/[\s,]+/)
++    .map((tag) => tag.trim().toLowerCase())
++    .filter(Boolean);
++
++  return Array.from(new Set(tags)).slice(0, MAX_TAGS);
++}

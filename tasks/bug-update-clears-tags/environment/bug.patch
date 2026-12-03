@@ -1,0 +1,14 @@
+diff --git a/api/articles/routers.go b/api/articles/routers.go
+index 5a4c860..f8692d5 100644
+--- a/api/articles/routers.go
++++ b/api/articles/routers.go
+@@ -175,6 +175,9 @@ func ArticleUpdate(c *gin.Context) {
+ 			return
+ 		}
+ 	}
++	if _, renamed := updates["title"]; renamed && newTags == nil {
++		newTags = &[]string{}
++	}
+ 	if newTags != nil {
+ 		if err := articleModel.ReplaceTags(*newTags); err != nil {
+ 			c.JSON(http.StatusUnprocessableEntity, common.NewError("database", err))

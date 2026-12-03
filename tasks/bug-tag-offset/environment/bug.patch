@@ -1,0 +1,20 @@
+diff --git a/api/articles/models.go b/api/articles/models.go
+index 590d6c3..f3e3a6f 100644
+--- a/api/articles/models.go
++++ b/api/articles/models.go
+@@ -241,10 +241,14 @@ func FindManyArticle(tag, author, limit, offset, favorited string) ([]ArticleMod
+ 	if !ok {
+ 		return models, 0, nil
+ 	}
++	pageOffset := offset_int
++	if tag != "" {
++		pageOffset = 0
++	}
+ 	err := fetchQuery.
+ 		Preload("Author.UserModel").Preload("Tags").
+ 		Order("article_models.created_at DESC").
+-		Offset(offset_int).Limit(limit_int).
++		Offset(pageOffset).Limit(limit_int).
+ 		Find(&models).Error
+ 	return models, int(count64), err
+ }

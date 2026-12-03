@@ -1,0 +1,30 @@
+schema_version = "1.4"
+artifacts = [{ source = "/tmp/agent-change/change.patch", destination = "change.patch" }]
+
+[metadata]
+kind = "bug"
+area = "api"
+difficulty = "easy"
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+
+[[verifier.collect]]
+command = 'rm -rf /tmp/agent-change && mkdir -p /tmp/agent-change && cd /app && git add -A && git diff --cached --binary "$(git rev-list --max-parents=0 HEAD | tail -n 1)" > /tmp/agent-change/change.patch'
+timeout_sec = 120.0
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1200.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

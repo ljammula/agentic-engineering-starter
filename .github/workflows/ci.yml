@@ -1,0 +1,33 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The deny list is a secret: fork pull requests never get it, so only they may skip the word scan.
+      - name: deny list
+        env:
+          LEAK_WORDS: ${{ secrets.LEAK_WORDS }}
+          FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          printf '%s\n' "$LEAK_WORDS" > "$RUNNER_TEMP/leak-words.txt"
+          echo "DENY=$RUNNER_TEMP/leak-words.txt" >> "$GITHUB_ENV"
+          if [ "$FORK_PR" = "true" ]; then
+            echo "::warning::fork pull request: no deny list, the word scan is skipped"
+          else
+            echo "REQUIRE_DENY=1" >> "$GITHUB_ENV"
+          fi
+      - run: make verify PYTHON=python3
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make app-check

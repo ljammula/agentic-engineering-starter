@@ -1,0 +1,70 @@
+diff --git a/api/articles/models.go b/api/articles/models.go
+index 590d6c3..db7587d 100644
+--- a/api/articles/models.go
++++ b/api/articles/models.go
+@@ -385,6 +385,20 @@ func DeleteArticleModel(condition interface{}) error {
+ 	return err
+ }
+ 
++// FindDeletedArticle returns the soft-deleted article with the slug.
++func FindDeletedArticle(slug string) (ArticleModel, error) {
++	db := common.GetDB()
++	var model ArticleModel
++	err := db.Unscoped().Where("slug = ? AND deleted_at IS NOT NULL", slug).First(&model).Error
++	return model, err
++}
++
++// RestoreArticleModel clears the deletion mark of a soft-deleted article.
++func RestoreArticleModel(model ArticleModel) error {
++	db := common.GetDB()
++	return db.Unscoped().Model(&ArticleModel{}).Where("id = ?", model.ID).Update("deleted_at", nil).Error
++}
++
+ func DeleteCommentModel(condition interface{}) error {
+ 	db := common.GetDB()
+ 	err := db.Where(condition).Delete(&CommentModel{}).Error
+diff --git a/api/articles/routers.go b/api/articles/routers.go
+index 5a4c860..05372d5 100644
+--- a/api/articles/routers.go
++++ b/api/articles/routers.go
+@@ -18,6 +18,7 @@ func ArticlesRegister(router *gin.RouterGroup) {
+ 	router.PUT("/:slug", ArticleUpdate)
+ 	router.PUT("/:slug/", ArticleUpdate)
+ 	router.DELETE("/:slug", ArticleDelete)
++	router.POST("/:slug/restore", ArticleRestore)
+ 	router.POST("/:slug/favorite", ArticleFavorite)
+ 	router.DELETE("/:slug/favorite", ArticleUnfavorite)
+ 	router.POST("/:slug/comments", ArticleCommentCreate)
+@@ -211,6 +212,32 @@ func ArticleDelete(c *gin.Context) {
+ 	c.Status(http.StatusNoContent)
+ }
+ 
++// ArticleRestore handles POST /api/articles/:slug/restore: the author brings back a deleted article.
++func ArticleRestore(c *gin.Context) {
++	slug := c.Param("slug")
++	deleted, err := FindDeletedArticle(slug)
++	if err != nil {
++		c.JSON(http.StatusNotFound, common.NewErrorMessage("article", "not found"))
++		return
++	}
++	myUserModel := c.MustGet("my_user_model").(users.UserModel)
++	if deleted.AuthorID != GetArticleUserModel(myUserModel).ID {
++		c.JSON(http.StatusForbidden, common.NewErrorMessage("article", "forbidden"))
++		return
++	}
++	if err := RestoreArticleModel(deleted); err != nil {
++		c.JSON(http.StatusUnprocessableEntity, common.NewError("database", err))
++		return
++	}
++	articleModel, err := FindOneArticle(&ArticleModel{Slug: slug})
++	if err != nil {
++		c.JSON(http.StatusUnprocessableEntity, common.NewError("database", err))
++		return
++	}
++	serializer := ArticleSerializer{c, articleModel}
++	c.JSON(http.StatusOK, gin.H{"article": serializer.Response()})
++}
++
+ func ArticleFavorite(c *gin.Context) {
+ 	slug := c.Param("slug")
+ 	articleModel, err := FindOneArticle(&ArticleModel{Slug: slug})

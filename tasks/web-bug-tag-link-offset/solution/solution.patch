@@ -1,0 +1,12 @@
+diff --git a/web/src/pages/home/home.state.ts b/web/src/pages/home/home.state.ts
+index 342659a..6c855d0 100644
+--- a/web/src/pages/home/home.state.ts
++++ b/web/src/pages/home/home.state.ts
+@@ -106,6 +106,7 @@ export function getPersonalFeedLink(params: HomeSearchParams) {
+ export function getTagFeedLink(params: HomeSearchParams, tag: string) {
+   return toHomeSearch({
+     ...params,
++    offset: 0,
+     feed: undefined,
+     tag,
+   });

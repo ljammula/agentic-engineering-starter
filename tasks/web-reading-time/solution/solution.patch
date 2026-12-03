@@ -1,0 +1,54 @@
+diff --git a/web/src/pages/article/article.ui.tsx b/web/src/pages/article/article.ui.tsx
+index eda3921..c14aebd 100644
+--- a/web/src/pages/article/article.ui.tsx
++++ b/web/src/pages/article/article.ui.tsx
+@@ -4,6 +4,7 @@ import { Await, Link, useFetcher, useLoaderData, useParams } from 'react-router'
+ import type { MultipleCommentsResponse } from '~shared/api/generated/schemas/multipleCommentsResponse.zod';
+ import type { SingleArticleResponse } from '~shared/api/generated/schemas/singleArticleResponse.zod';
+ import { formatDate } from '~shared/lib/date';
++import { formatReadingTime, readingTimeMinutes } from '~shared/lib/reading-time';
+ import { AsyncErrorCard } from '~shared/ui/async-error-card/async-error-card.ui';
+ import { ErrorMessages } from '~shared/ui/error-messages/error-messages.ui';
+ import { Spinner } from '~shared/ui/spinner/spinner.ui';
+@@ -44,6 +45,7 @@ function ArticleContent({ article }: ArticleContentProps) {
+       <div className="banner">
+         <div className="container">
+           <h1>{title}</h1>
++          <p className="reading-time">{formatReadingTime(readingTimeMinutes(body))}</p>
+           <ArticleActionsBlock article={article} />
+         </div>
+       </div>
+diff --git a/web/src/shared/lib/reading-time.ts b/web/src/shared/lib/reading-time.ts
+new file mode 100644
+index 0000000..ad168c6
+--- /dev/null
++++ b/web/src/shared/lib/reading-time.ts
+@@ -0,0 +1,28 @@
++const WORDS_PER_MINUTE = 200;
++const MARKDOWN_PUNCTUATION = /[#*_`>[\]()!~|-]/g;
++
++function stripFencedCodeBlocks(markdown: string) {
++  let inFence = false;
++
++  return markdown
++    .split('\n')
++    .filter((line) => {
++      if (line.startsWith('```')) {
++        inFence = !inFence;
++        return false;
++      }
++      return !inFence;
++    })
++    .join('\n');
++}
++
++export function readingTimeMinutes(markdown: string): number {
++  const text = stripFencedCodeBlocks(markdown).replace(MARKDOWN_PUNCTUATION, ' ');
++  const words = text.split(/\s+/).filter(Boolean).length;
++
++  return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
++}
++
++export function formatReadingTime(minutes: number): string {
++  return `${minutes} min read`;
++}

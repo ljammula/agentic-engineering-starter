@@ -1,0 +1,95 @@
+diff --git a/api/articles/models.go b/api/articles/models.go
+index 590d6c3..f5227cf 100644
+--- a/api/articles/models.go
++++ b/api/articles/models.go
+@@ -52,6 +52,13 @@ type CommentModel struct {
+ 	Body      string `gorm:"size:2048"`
+ }
+ 
++type ProfileStatsResponse struct {
++	ArticlesCount     int64 `json:"articlesCount"`
++	FavoritesReceived int64 `json:"favoritesReceived"`
++	FollowersCount    int64 `json:"followersCount"`
++	FollowingCount    int64 `json:"followingCount"`
++}
++
+ func GetArticleUserModel(userModel users.UserModel) ArticleUserModel {
+ 	var articleUserModel ArticleUserModel
+ 	if userModel.ID == 0 {
+@@ -390,3 +397,30 @@ func DeleteCommentModel(condition interface{}) error {
+ 	err := db.Where(condition).Delete(&CommentModel{}).Error
+ 	return err
+ }
++
++func getProfileStats(user users.UserModel) (ProfileStatsResponse, error) {
++	db := common.GetDB()
++	var stats ProfileStatsResponse
++	var author ArticleUserModel
++	// A user who never touched articles has no author row yet: all zeros, no insert on GET.
++	if err := db.Where(ArticleUserModel{UserModelID: user.ID}).Limit(1).Find(&author).Error; err != nil {
++		return stats, err
++	}
++	if author.ID != 0 {
++		if err := db.Model(&ArticleModel{}).Where("author_id = ?", author.ID).Count(&stats.ArticlesCount).Error; err != nil {
++			return stats, err
++		}
++		err := db.Model(&FavoriteModel{}).
++			Joins("JOIN article_models ON article_models.id = favorite_models.favorite_id AND article_models.deleted_at IS NULL").
++			Where("article_models.author_id = ?", author.ID).
++			Count(&stats.FavoritesReceived).Error
++		if err != nil {
++			return stats, err
++		}
++	}
++	if err := db.Model(&users.FollowModel{}).Where("following_id = ?", user.ID).Count(&stats.FollowersCount).Error; err != nil {
++		return stats, err
++	}
++	err := db.Model(&users.FollowModel{}).Where("followed_by_id = ?", user.ID).Count(&stats.FollowingCount).Error
++	return stats, err
++}
+diff --git a/api/articles/routers.go b/api/articles/routers.go
+index 5a4c860..8d6b976 100644
+--- a/api/articles/routers.go
++++ b/api/articles/routers.go
+@@ -36,6 +36,10 @@ func TagsAnonymousRegister(router *gin.RouterGroup) {
+ 	router.GET("/", TagList)
+ }
+ 
++func ProfileStatsRegister(router *gin.RouterGroup) {
++	router.GET("/:username/stats", ProfileStats)
++}
++
+ func ArticleCreate(c *gin.Context) {
+ 	articleModelValidator := NewArticleModelValidator()
+ 	if err := articleModelValidator.Bind(c); err != nil {
+@@ -320,3 +324,18 @@ func TagList(c *gin.Context) {
+ 	serializer := TagsSerializer{c, tagModels}
+ 	c.JSON(http.StatusOK, gin.H{"tags": serializer.Response()})
+ }
++
++// ProfileStats handles GET /api/profiles/:username/stats.
++func ProfileStats(c *gin.Context) {
++	userModel, err := users.FindOneUser(&users.UserModel{Username: c.Param("username")})
++	if err != nil {
++		c.JSON(http.StatusNotFound, common.NewErrorMessage("profile", "not found"))
++		return
++	}
++	stats, err := getProfileStats(userModel)
++	if err != nil {
++		c.JSON(http.StatusUnprocessableEntity, common.NewError("database", err))
++		return
++	}
++	c.JSON(http.StatusOK, gin.H{"stats": stats})
++}
+diff --git a/api/hello.go b/api/hello.go
+index 4ff36d3..f17f48f 100644
+--- a/api/hello.go
++++ b/api/hello.go
+@@ -44,6 +44,7 @@ func main() {
+ 	articles.ArticlesAnonymousRegister(v1.Group("/articles"))
+ 	articles.TagsAnonymousRegister(v1.Group("/tags"))
+ 	users.ProfileRetrieveRegister(v1.Group("/profiles"))
++	articles.ProfileStatsRegister(v1.Group("/profiles"))
+ 
+ 	v1.Use(users.AuthMiddleware(true))
+ 	users.UserRegister(v1.Group("/user"))

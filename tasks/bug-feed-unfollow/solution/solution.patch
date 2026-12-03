@@ -1,0 +1,23 @@
+diff --git b/api/articles/models.go a/api/articles/models.go
+index 418cd1d..590d6c3 100644
+--- b/api/articles/models.go
++++ a/api/articles/models.go
+@@ -264,11 +264,15 @@ func (self *ArticleUserModel) GetArticleFeed(limit, offset string) ([]ArticleMod
+ 	}
+ 
+ 	tx := db.Begin()
+-	var followingUserIDs []uint
+-	tx.Table("follow_models").Where("followed_by_id = ?", self.UserModel.ID).Pluck("following_id", &followingUserIDs)
++	followings := self.UserModel.GetFollowings()
+ 
+ 	// Batch get ArticleUserModel IDs to avoid N+1 query
+-	if len(followingUserIDs) > 0 {
++	if len(followings) > 0 {
++		var followingUserIDs []uint
++		for _, following := range followings {
++			followingUserIDs = append(followingUserIDs, following.ID)
++		}
++
+ 		var articleUserModels []ArticleUserModel
+ 		tx.Where("user_model_id IN ?", followingUserIDs).Find(&articleUserModels)
+ 

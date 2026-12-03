@@ -1,0 +1,71 @@
+diff --git a/api/articles/models.go b/api/articles/models.go
+index 590d6c3..4b1b911 100644
+--- a/api/articles/models.go
++++ b/api/articles/models.go
+@@ -52,6 +52,11 @@ type CommentModel struct {
+ 	Body      string `gorm:"size:2048"`
+ }
+ 
++type PopularTag struct {
++	Tag           string `json:"tag"`
++	ArticlesCount int    `json:"articlesCount"`
++}
++
+ func GetArticleUserModel(userModel users.UserModel) ArticleUserModel {
+ 	var articleUserModel ArticleUserModel
+ 	if userModel.ID == 0 {
+@@ -390,3 +395,19 @@ func DeleteCommentModel(condition interface{}) error {
+ 	err := db.Where(condition).Delete(&CommentModel{}).Error
+ 	return err
+ }
++
++// getPopularTags returns the tags used by the most articles, ties by tag name.
++// Deleted articles do not count; tags left with no article are left out.
++func getPopularTags(limit int) ([]PopularTag, error) {
++	tags := []PopularTag{}
++	err := common.GetDB().Table("tag_models").
++		Select("tag_models.tag AS tag, COUNT(*) AS articles_count").
++		Joins("JOIN article_tags ON article_tags.tag_model_id = tag_models.id").
++		Joins("JOIN article_models ON article_models.id = article_tags.article_model_id AND article_models.deleted_at IS NULL").
++		Where("tag_models.deleted_at IS NULL").
++		Group("tag_models.id").
++		Order("articles_count DESC, tag_models.tag ASC").
++		Limit(limit).
++		Scan(&tags).Error
++	return tags, err
++}
+diff --git a/api/articles/routers.go b/api/articles/routers.go
+index 5a4c860..5c23444 100644
+--- a/api/articles/routers.go
++++ b/api/articles/routers.go
+@@ -34,6 +34,7 @@ func ArticlesAnonymousRegister(router *gin.RouterGroup) {
+ func TagsAnonymousRegister(router *gin.RouterGroup) {
+ 	router.GET("", TagList)
+ 	router.GET("/", TagList)
++	router.GET("/popular", TagPopular)
+ }
+ 
+ func ArticleCreate(c *gin.Context) {
+@@ -320,3 +321,22 @@ func TagList(c *gin.Context) {
+ 	serializer := TagsSerializer{c, tagModels}
+ 	c.JSON(http.StatusOK, gin.H{"tags": serializer.Response()})
+ }
++
++// TagPopular handles GET /api/tags/popular?limit=N.
++func TagPopular(c *gin.Context) {
++	limit := 10
++	if raw, ok := c.GetQuery("limit"); ok {
++		n, err := strconv.Atoi(raw)
++		if err != nil || n < 1 || n > 50 {
++			c.JSON(http.StatusUnprocessableEntity, common.NewErrorMessage("limit", "must be between 1 and 50"))
++			return
++		}
++		limit = n
++	}
++	counts, err := getPopularTags(limit)
++	if err != nil {
++		c.JSON(http.StatusNotFound, common.NewError("articles", errors.New("Invalid param")))
++		return
++	}
++	c.JSON(http.StatusOK, gin.H{"tags": counts})
++}

@@ -1,0 +1,106 @@
+diff --git a/api/users/login_throttle.go b/api/users/login_throttle.go
+new file mode 100644
+index 0000000..5933bdf
+--- /dev/null
++++ b/api/users/login_throttle.go
+@@ -0,0 +1,63 @@
++package users
++
++import (
++	"strings"
++	"sync"
++	"time"
++)
++
++const (
++	maxLoginFailures = 5
++	loginThrottleFor = 15 * time.Minute
++)
++
++type loginAttempts struct {
++	failures    []time.Time
++	lockedUntil time.Time
++}
++
++// loginThrottle counts failed logins per email, case-insensitively, in memory.
++type loginThrottle struct {
++	mu      sync.Mutex
++	byEmail map[string]*loginAttempts
++}
++
++var logins = &loginThrottle{byEmail: map[string]*loginAttempts{}}
++
++// blocked reports whether the email is locked out at the given time.
++func (t *loginThrottle) blocked(email string, now time.Time) bool {
++	t.mu.Lock()
++	defer t.mu.Unlock()
++	a := t.byEmail[strings.ToLower(email)]
++	return a != nil && now.Before(a.lockedUntil)
++}
++
++// fail records a failed attempt; the fifth one within the window locks the email.
++func (t *loginThrottle) fail(email string, now time.Time) {
++	t.mu.Lock()
++	defer t.mu.Unlock()
++	key := strings.ToLower(email)
++	a := t.byEmail[key]
++	if a == nil {
++		a = &loginAttempts{}
++		t.byEmail[key] = a
++	}
++	recent := a.failures[:0]
++	for _, at := range a.failures {
++		if now.Sub(at) < loginThrottleFor {
++			recent = append(recent, at)
++		}
++	}
++	a.failures = append(recent, now)
++	if len(a.failures) >= maxLoginFailures {
++		a.lockedUntil = now.Add(loginThrottleFor)
++		a.failures = nil
++	}
++}
++
++// succeed forgets the failures of the email.
++func (t *loginThrottle) succeed(email string) {
++	t.mu.Lock()
++	defer t.mu.Unlock()
++	delete(t.byEmail, strings.ToLower(email))
++}
+diff --git a/api/users/routers.go b/api/users/routers.go
+index 0633fa7..98c5cbb 100644
+--- a/api/users/routers.go
++++ b/api/users/routers.go
+@@ -3,6 +3,7 @@ package users
+ import (
+ 	"errors"
+ 	"net/http"
++	"time"
+ 
+ 	"github.com/gin-gonic/gin"
+ 	"github.com/gothinkster/golang-gin-realworld-example-app/common"
+@@ -120,17 +121,19 @@ func UsersLogin(c *gin.Context) {
+ 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
+ 		return
+ 	}
+-	userModel, err := FindOneUser(&UserModel{Email: loginValidator.userModel.Email})
+-
+-	if err != nil {
+-		c.JSON(http.StatusUnauthorized, common.NewErrorMessage("credentials", "invalid"))
++	email := loginValidator.userModel.Email
++	if logins.blocked(email, time.Now()) {
++		c.JSON(http.StatusTooManyRequests, common.NewErrorMessage("login", "too many failed attempts, try again later"))
+ 		return
+ 	}
++	userModel, err := FindOneUser(&UserModel{Email: email})
+ 
+-	if userModel.checkPassword(loginValidator.User.Password) != nil {
++	if err != nil || userModel.checkPassword(loginValidator.User.Password) != nil {
++		logins.fail(email, time.Now())
+ 		c.JSON(http.StatusUnauthorized, common.NewErrorMessage("credentials", "invalid"))
+ 		return
+ 	}
++	logins.succeed(email)
+ 	UpdateContextUserModel(c, userModel.ID)
+ 	serializer := UserSerializer{c}
+ 	c.JSON(http.StatusOK, gin.H{"user": serializer.Response()})

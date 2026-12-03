@@ -1,0 +1,13 @@
+diff --git a/api/articles/routers.go b/api/articles/routers.go
+index 5a4c860..6e35cac 100644
+--- a/api/articles/routers.go
++++ b/api/articles/routers.go
+@@ -285,7 +285,7 @@ func ArticleCommentDelete(c *gin.Context) {
+ 	}
+ 	myUserModel := c.MustGet("my_user_model").(users.UserModel)
+ 	articleUserModel := GetArticleUserModel(myUserModel)
+-	if commentModel.AuthorID != articleUserModel.ID {
++	if commentModel.AuthorID != articleUserModel.ID && articleModel.AuthorID != articleUserModel.ID {
+ 		c.JSON(http.StatusForbidden, common.NewErrorMessage("comment", "forbidden"))
+ 		return
+ 	}

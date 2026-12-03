@@ -1,0 +1,13 @@
+diff --git a/api/articles/models.go b/api/articles/models.go
+index 89a5cd8..590d6c3 100644
+--- a/api/articles/models.go
++++ b/api/articles/models.go
+@@ -96,7 +96,7 @@ func BatchGetFavoriteCounts(articleIDs []uint) map[uint]uint {
+ 		Count      uint
+ 	}
+ 	var results []result
+-	db.Unscoped().Model(&FavoriteModel{}).
++	db.Model(&FavoriteModel{}).
+ 		Select("favorite_id, COUNT(*) as count").
+ 		Where("favorite_id IN ?", articleIDs).
+ 		Group("favorite_id").

@@ -1,0 +1,67 @@
+diff --git a/web/src/pages/home/home.ui.tsx b/web/src/pages/home/home.ui.tsx
+index 9debebd..4205b54 100644
+--- a/web/src/pages/home/home.ui.tsx
++++ b/web/src/pages/home/home.ui.tsx
+@@ -4,7 +4,7 @@ import { Await, Link, useFetcher, useLoaderData, useLocation } from 'react-route
+ import type { ArticlePreview } from '~shared/api/generated/schemas/articlePreview.zod';
+ import type { GetArticlesParams } from '~shared/api/generated/schemas/getArticlesParams.zod';
+ import type { MultipleArticlesResponse } from '~shared/api/generated/schemas/multipleArticlesResponse.zod';
+-import { formatDate } from '~shared/lib/date';
++import { formatRelativeTime } from '~shared/lib/relative-time';
+ import { AsyncErrorCard } from '~shared/ui/async-error-card/async-error-card.ui';
+ import { Spinner } from '~shared/ui/spinner/spinner.ui';
+ import type { HomePageLoaderData } from './home.loader';
+@@ -134,7 +134,7 @@ function HomeArticlePreviewCard({ article }: HomeArticlePreviewCardProps) {
+             {username}
+           </Link>
+ 
+-          <span className="date">{formatDate(updatedAt)}</span>
++          <span className="date">{formatRelativeTime(updatedAt, new Date())}</span>
+         </div>
+ 
+         <HomeFavoriteButton article={article} />
+diff --git a/web/src/shared/lib/relative-time.ts b/web/src/shared/lib/relative-time.ts
+new file mode 100644
+index 0000000..40c7fdc
+--- /dev/null
++++ b/web/src/shared/lib/relative-time.ts
+@@ -0,0 +1,39 @@
++const SECOND = 1000;
++const MINUTE = 60 * SECOND;
++const HOUR = 60 * MINUTE;
++const DAY = 24 * HOUR;
++
++const absoluteDateFormatter = new Intl.DateTimeFormat('en-US', {
++  month: 'short',
++  day: 'numeric',
++  year: 'numeric',
++  timeZone: 'UTC',
++});
++
++function plural(count: number, unit: string) {
++  return `${count} ${unit}${count === 1 ? '' : 's'} ago`;
++}
++
++export function formatRelativeTime(date: string | Date, now: Date): string {
++  const then = new Date(date);
++  if (Number.isNaN(then.getTime())) {
++    return 'Unknown date';
++  }
++
++  const elapsed = now.getTime() - then.getTime();
++
++  if (elapsed < MINUTE) {
++    return 'just now';
++  }
++  if (elapsed < HOUR) {
++    return plural(Math.floor(elapsed / MINUTE), 'minute');
++  }
++  if (elapsed < DAY) {
++    return plural(Math.floor(elapsed / HOUR), 'hour');
++  }
++  if (elapsed < 7 * DAY) {
++    return plural(Math.floor(elapsed / DAY), 'day');
++  }
++
++  return absoluteDateFormatter.format(then);
++}

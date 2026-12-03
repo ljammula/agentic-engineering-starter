@@ -1,0 +1,99 @@
+diff --git a/api/articles/models.go b/api/articles/models.go
+index 590d6c3..6d8e034 100644
+--- a/api/articles/models.go
++++ b/api/articles/models.go
+@@ -3,6 +3,7 @@ package articles
+ import (
+ 	"fmt"
+ 	"strconv"
++	"strings"
+ 
+ 	"github.com/gothinkster/golang-gin-realworld-example-app/common"
+ 	"github.com/gothinkster/golang-gin-realworld-example-app/users"
+@@ -175,7 +176,7 @@ func getAllTags() ([]TagModel, error) {
+ 	return models, err
+ }
+ 
+-func FindManyArticle(tag, author, limit, offset, favorited string) ([]ArticleModel, int, error) {
++func FindManyArticle(tag, author, limit, offset, favorited, q string) ([]ArticleModel, int, error) {
+ 	db := common.GetDB()
+ 	models := make([]ArticleModel, 0)
+ 
+@@ -225,6 +226,10 @@ func FindManyArticle(tag, author, limit, offset, favorited string) ([]ArticleMod
+ 				Joins("JOIN favorite_models ON favorite_models.favorite_id = article_models.id").
+ 				Where("favorite_models.favorite_by_id = ? AND favorite_models.deleted_at IS NULL", articleUserModel.ID)
+ 		}
++		if q != "" {
++			like := "%" + strings.ToLower(q) + "%"
++			query = query.Where("(LOWER(article_models.title) LIKE ? OR LOWER(article_models.description) LIKE ?)", like, like)
++		}
+ 		return query, true
+ 	}
+ 
+diff --git a/api/articles/routers.go b/api/articles/routers.go
+index 5a4c860..f7b2dc2 100644
+--- a/api/articles/routers.go
++++ b/api/articles/routers.go
+@@ -69,7 +69,7 @@ func ArticleList(c *gin.Context) {
+ 	favorited := c.Query("favorited")
+ 	limit := c.Query("limit")
+ 	offset := c.Query("offset")
+-	articleModels, modelCount, err := FindManyArticle(tag, author, limit, offset, favorited)
++	articleModels, modelCount, err := FindManyArticle(tag, author, limit, offset, favorited, c.Query("q"))
+ 	if err != nil {
+ 		c.JSON(http.StatusNotFound, common.NewError("articles", errors.New("Invalid param")))
+ 		return
+diff --git a/api/articles/unit_test.go b/api/articles/unit_test.go
+index f386ef0..00fba77 100644
+--- a/api/articles/unit_test.go
++++ b/api/articles/unit_test.go
+@@ -221,41 +221,41 @@ func TestFindManyArticle(t *testing.T) {
+ 	article.favoriteBy(articleUserModel)
+ 
+ 	// Test FindManyArticle with default params
+-	articles, count, err := FindManyArticle("", "", "10", "0", "")
++	articles, count, err := FindManyArticle("", "", "10", "0", "", "")
+ 	asserts.NoError(err, "FindManyArticle should succeed")
+ 	asserts.GreaterOrEqual(count, 1, "Count should be at least 1")
+ 	asserts.NotNil(articles, "Articles should not be nil")
+ 
+ 	// Test with invalid limit/offset
+-	_, _, err = FindManyArticle("", "", "invalid", "invalid", "")
++	_, _, err = FindManyArticle("", "", "invalid", "invalid", "", "")
+ 	asserts.NoError(err, "FindManyArticle with invalid params should succeed")
+ 
+ 	// Test filter by tag
+-	_, count, err = FindManyArticle("findmanytag", "", "10", "0", "")
++	_, count, err = FindManyArticle("findmanytag", "", "10", "0", "", "")
+ 	asserts.NoError(err, "FindManyArticle by tag should succeed")
+ 	asserts.GreaterOrEqual(count, 1, "Count should be at least 1 for tag filter")
+ 
+ 	// Test filter by non-existent tag
+-	_, count, err = FindManyArticle("nonexistenttag", "", "10", "0", "")
++	_, count, err = FindManyArticle("nonexistenttag", "", "10", "0", "", "")
+ 	asserts.NoError(err, "FindManyArticle by non-existent tag should succeed")
+ 	asserts.Equal(0, count, "Count should be 0 for non-existent tag")
+ 
+ 	// Test filter by author
+-	_, count, err = FindManyArticle("", userModel.Username, "10", "0", "")
++	_, count, err = FindManyArticle("", userModel.Username, "10", "0", "", "")
+ 	asserts.NoError(err, "FindManyArticle by author should succeed")
+ 	asserts.GreaterOrEqual(count, 1, "Count should be at least 1 for author filter")
+ 
+ 	// Test filter by non-existent author
+-	_, _, err = FindManyArticle("", "nonexistentauthor", "10", "0", "")
++	_, _, err = FindManyArticle("", "nonexistentauthor", "10", "0", "", "")
+ 	asserts.NoError(err, "FindManyArticle by non-existent author should succeed")
+ 
+ 	// Test filter by favorited
+-	_, count, err = FindManyArticle("", "", "10", "0", userModel.Username)
++	_, count, err = FindManyArticle("", "", "10", "0", userModel.Username, "")
+ 	asserts.NoError(err, "FindManyArticle by favorited should succeed")
+ 	asserts.GreaterOrEqual(count, 1, "Count should be at least 1 for favorited filter")
+ 
+ 	// Test filter by non-existent favorited user
+-	_, _, err = FindManyArticle("", "", "10", "0", "nonexistentuser")
++	_, _, err = FindManyArticle("", "", "10", "0", "nonexistentuser", "")
+ 	asserts.NoError(err, "FindManyArticle by non-existent favorited should succeed")
+ }
+ 

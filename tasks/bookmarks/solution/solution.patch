@@ -1,0 +1,159 @@
+diff --git a/api/articles/models.go b/api/articles/models.go
+index 590d6c3..7f8c6d6 100644
+--- a/api/articles/models.go
++++ b/api/articles/models.go
+@@ -3,10 +3,12 @@ package articles
+ import (
+ 	"fmt"
+ 	"strconv"
++	"time"
+ 
+ 	"github.com/gothinkster/golang-gin-realworld-example-app/common"
+ 	"github.com/gothinkster/golang-gin-realworld-example-app/users"
+ 	"gorm.io/gorm"
++	"gorm.io/gorm/clause"
+ )
+ 
+ type ArticleModel struct {
+@@ -52,6 +54,15 @@ type CommentModel struct {
+ 	Body      string `gorm:"size:2048"`
+ }
+ 
++// BookmarkModel is a private reading-list entry. Rows are deleted for real, so
++// the id order is the order in which the bookmarks were made.
++type BookmarkModel struct {
++	ID            uint `gorm:"primaryKey"`
++	CreatedAt     time.Time
++	ArticleID     uint `gorm:"uniqueIndex:idx_bookmark"`
++	ArticleUserID uint `gorm:"uniqueIndex:idx_bookmark"`
++}
++
+ func GetArticleUserModel(userModel users.UserModel) ArticleUserModel {
+ 	var articleUserModel ArticleUserModel
+ 	if userModel.ID == 0 {
+@@ -390,3 +401,45 @@ func DeleteCommentModel(condition interface{}) error {
+ 	err := db.Where(condition).Delete(&CommentModel{}).Error
+ 	return err
+ }
++
++func (article ArticleModel) bookmarkBy(user ArticleUserModel) error {
++	return common.GetDB().Clauses(clause.OnConflict{DoNothing: true}).
++		Create(&BookmarkModel{ArticleID: article.ID, ArticleUserID: user.ID}).Error
++}
++
++func (article ArticleModel) unBookmarkBy(user ArticleUserModel) error {
++	return common.GetDB().
++		Where("article_id = ? AND article_user_id = ?", article.ID, user.ID).
++		Delete(&BookmarkModel{}).Error
++}
++
++// FindBookmarkedArticles lists the user's bookmarked articles, most recently
++// bookmarked first. Deleted articles drop out.
++func FindBookmarkedArticles(user ArticleUserModel, limit, offset string) ([]ArticleModel, int, error) {
++	db := common.GetDB()
++	models := make([]ArticleModel, 0)
++	offsetInt, err := strconv.Atoi(offset)
++	if err != nil {
++		offsetInt = 0
++	}
++	limitInt, err := strconv.Atoi(limit)
++	if err != nil {
++		limitInt = 20
++	}
++	query := func() *gorm.DB {
++		return db.Model(&ArticleModel{}).
++			Joins("JOIN bookmark_models ON bookmark_models.article_id = article_models.id").
++			Where("bookmark_models.article_user_id = ?", user.ID)
++	}
++	var count int64
++	if err := query().Count(&count).Error; err != nil {
++		return models, 0, err
++	}
++	err = query().
++		Select("article_models.*").
++		Preload("Author.UserModel").Preload("Tags").
++		Order("bookmark_models.id DESC").
++		Offset(offsetInt).Limit(limitInt).
++		Find(&models).Error
++	return models, int(count), err
++}
+diff --git a/api/articles/routers.go b/api/articles/routers.go
+index 5a4c860..72ce75a 100644
+--- a/api/articles/routers.go
++++ b/api/articles/routers.go
+@@ -22,6 +22,12 @@ func ArticlesRegister(router *gin.RouterGroup) {
+ 	router.DELETE("/:slug/favorite", ArticleUnfavorite)
+ 	router.POST("/:slug/comments", ArticleCommentCreate)
+ 	router.DELETE("/:slug/comments/:id", ArticleCommentDelete)
++	router.PUT("/:slug/bookmark", ArticleBookmark)
++	router.DELETE("/:slug/bookmark", ArticleUnbookmark)
++}
++
++func BookmarksRegister(router *gin.RouterGroup) {
++	router.GET("/bookmarks", BookmarkList)
+ }
+ 
+ func ArticlesAnonymousRegister(router *gin.RouterGroup) {
+@@ -320,3 +326,42 @@ func TagList(c *gin.Context) {
+ 	serializer := TagsSerializer{c, tagModels}
+ 	c.JSON(http.StatusOK, gin.H{"tags": serializer.Response()})
+ }
++
++func ArticleBookmark(c *gin.Context) {
++	articleModel, err := FindOneArticle(&ArticleModel{Slug: c.Param("slug")})
++	if err != nil {
++		c.JSON(http.StatusNotFound, common.NewErrorMessage("article", "not found"))
++		return
++	}
++	myUserModel := c.MustGet("my_user_model").(users.UserModel)
++	if err := articleModel.bookmarkBy(GetArticleUserModel(myUserModel)); err != nil {
++		c.JSON(http.StatusUnprocessableEntity, common.NewError("database", err))
++		return
++	}
++	c.Status(http.StatusNoContent)
++}
++
++func ArticleUnbookmark(c *gin.Context) {
++	articleModel, err := FindOneArticle(&ArticleModel{Slug: c.Param("slug")})
++	if err != nil {
++		c.JSON(http.StatusNotFound, common.NewErrorMessage("article", "not found"))
++		return
++	}
++	myUserModel := c.MustGet("my_user_model").(users.UserModel)
++	if err := articleModel.unBookmarkBy(GetArticleUserModel(myUserModel)); err != nil {
++		c.JSON(http.StatusUnprocessableEntity, common.NewError("database", err))
++		return
++	}
++	c.Status(http.StatusNoContent)
++}
++
++func BookmarkList(c *gin.Context) {
++	myUserModel := c.MustGet("my_user_model").(users.UserModel)
++	articleModels, modelCount, err := FindBookmarkedArticles(GetArticleUserModel(myUserModel), c.Query("limit"), c.Query("offset"))
++	if err != nil {
++		c.JSON(http.StatusNotFound, common.NewError("articles", errors.New("Invalid param")))
++		return
++	}
++	serializer := ArticlesSerializer{c, articleModels}
++	c.JSON(http.StatusOK, gin.H{"articles": serializer.Response(), "articlesCount": modelCount})
++}
+diff --git a/api/hello.go b/api/hello.go
+index 4ff36d3..0f05b48 100644
+--- a/api/hello.go
++++ b/api/hello.go
+@@ -19,6 +19,7 @@ func Migrate(db *gorm.DB) {
+ 	db.AutoMigrate(&articles.FavoriteModel{})
+ 	db.AutoMigrate(&articles.ArticleUserModel{})
+ 	db.AutoMigrate(&articles.CommentModel{})
++	db.AutoMigrate(&articles.BookmarkModel{})
+ }
+ 
+ func main() {
+@@ -47,6 +48,7 @@ func main() {
+ 
+ 	v1.Use(users.AuthMiddleware(true))
+ 	users.UserRegister(v1.Group("/user"))
++	articles.BookmarksRegister(v1.Group("/user"))
+ 	users.ProfileRegister(v1.Group("/profiles"))
+ 
+ 	articles.ArticlesRegister(v1.Group("/articles"))

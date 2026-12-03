@@ -1,0 +1,90 @@
+diff --git a/api/articles/models.go b/api/articles/models.go
+index 590d6c3..7f07a8f 100644
+--- a/api/articles/models.go
++++ b/api/articles/models.go
+@@ -249,6 +249,16 @@ func FindManyArticle(tag, author, limit, offset, favorited string) ([]ArticleMod
+ 	return models, int(count64), err
+ }
+ 
++// FindAuthorArticles returns every article written by the author, newest first.
++func FindAuthorArticles(author ArticleUserModel) ([]ArticleModel, error) {
++	db := common.GetDB()
++	models := make([]ArticleModel, 0)
++	err := db.Where("author_id = ?", author.ID).
++		Order("created_at DESC, id DESC").
++		Find(&models).Error
++	return models, err
++}
++
+ func (self *ArticleUserModel) GetArticleFeed(limit, offset string) ([]ArticleModel, int, error) {
+ 	db := common.GetDB()
+ 	models := make([]ArticleModel, 0)
+diff --git a/api/articles/routers.go b/api/articles/routers.go
+index 5a4c860..e1e536b 100644
+--- a/api/articles/routers.go
++++ b/api/articles/routers.go
+@@ -1,6 +1,8 @@
+ package articles
+ 
+ import (
++	"bytes"
++	"encoding/csv"
+ 	"errors"
+ 	"net/http"
+ 	"strconv"
+@@ -24,6 +26,10 @@ func ArticlesRegister(router *gin.RouterGroup) {
+ 	router.DELETE("/:slug/comments/:id", ArticleCommentDelete)
+ }
+ 
++func UserArticlesRegister(router *gin.RouterGroup) {
++	router.GET("/articles.csv", ArticleExportCSV)
++}
++
+ func ArticlesAnonymousRegister(router *gin.RouterGroup) {
+ 	router.GET("", ArticleList)
+ 	router.GET("/", ArticleList)
+@@ -320,3 +326,32 @@ func TagList(c *gin.Context) {
+ 	serializer := TagsSerializer{c, tagModels}
+ 	c.JSON(http.StatusOK, gin.H{"tags": serializer.Response()})
+ }
++
++// ArticleExportCSV handles GET /api/user/articles.csv: the caller's own articles, newest first.
++func ArticleExportCSV(c *gin.Context) {
++	myUserModel := c.MustGet("my_user_model").(users.UserModel)
++	articleModels, err := FindAuthorArticles(GetArticleUserModel(myUserModel))
++	if err != nil {
++		c.JSON(http.StatusUnprocessableEntity, common.NewError("database", err))
++		return
++	}
++	ids := make([]uint, 0, len(articleModels))
++	for _, article := range articleModels {
++		ids = append(ids, article.ID)
++	}
++	favoriteCounts := BatchGetFavoriteCounts(ids)
++
++	var out bytes.Buffer
++	w := csv.NewWriter(&out)
++	w.Write([]string{"slug", "title", "createdAt", "favoritesCount"})
++	for _, article := range articleModels {
++		w.Write([]string{
++			article.Slug,
++			article.Title,
++			article.CreatedAt.UTC().Format("2006-01-02T15:04:05.999Z"),
++			strconv.FormatUint(uint64(favoriteCounts[article.ID]), 10),
++		})
++	}
++	w.Flush()
++	c.Data(http.StatusOK, "text/csv; charset=utf-8", out.Bytes())
++}
+diff --git a/api/hello.go b/api/hello.go
+index 4ff36d3..e9c1538 100644
+--- a/api/hello.go
++++ b/api/hello.go
+@@ -50,6 +50,7 @@ func main() {
+ 	users.ProfileRegister(v1.Group("/profiles"))
+ 
+ 	articles.ArticlesRegister(v1.Group("/articles"))
++	articles.UserArticlesRegister(v1.Group("/user"))
+ 
+ 	testAuth := r.Group("/api/ping")
+ 
