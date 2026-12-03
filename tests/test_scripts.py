@@ -311,5 +311,13 @@ class MeasureScriptTest(unittest.TestCase):
         self.assertNotIn("-i", args)
 
 
+class OverlaySyncTest(unittest.TestCase):
+    def test_before_done_agents_md_carries_the_skill(self):
+        overlay = Path(__file__).resolve().parent.parent / "practices" / "before-done" / "overlay"
+        skill = (overlay / ".claude" / "skills" / "before-done" / "SKILL.md").read_text(encoding="utf-8")
+        steps = skill.split("---", 2)[2].strip().split("\n", 1)[1].strip()
+        self.assertIn(steps, (overlay / "AGENTS.md").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()

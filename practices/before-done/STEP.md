@@ -8,6 +8,8 @@ re-run.
 
 1. Copy `overlay/.claude/skills/before-done/SKILL.md` into your repo's `.claude/skills/before-done/`.
 2. Add the line in `overlay/CLAUDE.md` to your `CLAUDE.md`, with your repo's own check command.
+   For Codex, which reads `AGENTS.md`, add `overlay/AGENTS.md` instead: the same instruction with the skill's
+   steps inline.
 3. Check: ask the agent for a small change and watch it run `make verify` (and read the exit status) before it
    says done.
 
