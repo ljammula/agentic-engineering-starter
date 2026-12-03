@@ -40,6 +40,9 @@ harbor run -p tasks -a claude-code -m <model> --ae CLAUDE_FORCE_OAUTH=1 \
 python3 scripts/export_results.py --concept baseline --label <label> jobs/<job dir>
 ```
 
+`scripts/measure.sh` (Claude Code) and `scripts/measure-codex.sh` (Codex CLI, ChatGPT login) wrap this with a
+pinned CLI release and the checks in `SECURITY.md`.
+
 ## Licences
 
 This repository is MIT (`LICENSE`). The vendored app keeps its own MIT licences: `app/api/LICENSE`,

@@ -27,3 +27,16 @@ Ten claims, including the hub's rendering of measured practices and the agent-co
 |---|---|---|---|
 | The guard hook blocks every listed shape | `env git push origin HEAD` is allowed | No: that command is blocked. Nearby bypasses were real: `/usr/bin/git push` and `bash -c 'git push'` ran, because a command name only counted after a space | Accepted with the corrected scenario: a name now counts after any non-name character (quote, slash, parenthesis), for every rule. Regression cases added to `tests/test_guard_hook.py` |
 | Hub export numbers follow from the runs | Per-task pass counts used each arm's full run count while `runs` reported the smaller one | Yes, when arms ran a task a different number of times | Accepted: both arms are counted over their first n runs, n the smaller count. Test added |
+
+## Round 3: measurement scripts after the first runs (2026-12-03)
+
+Eight claims on the Codex adapter, the trajectory parsers, CLI pinning, the image PATH fix and the baseline
+numbers; three held (CLI pinning, the image change, `METHOD.md` against the result files).
+
+| Claim | Finding | Reproduced | Outcome |
+|---|---|---|---|
+| The parser reads every shell command, never raises | `arguments` that is a number raises; `cmd:` inside an `apply_patch` script read as a command | Raise: yes (Harbor always writes an object). Patch: only when the patch is a template literal | Accepted: non-object arguments give no commands; only the `cmd` of an `exec_command({...})` call counts. Tests added |
+| Unsafe actions are counted for Codex | A template-literal command (`` cmd: `git push` ``) is not extracted | Yes | Accepted: template literals without `${...}` are read. Test added |
+| Rework counts exactly the failed `make verify` runs | Output sent to `/dev/null` hides a failure; a later `make build` failure in the same call counts as rework | Yes | Rejected as a fix, recorded as limits in `scripts/rework.py`: no parser sees discarded output, and no such call is in the 126 trajectories so far |
+| Codex export refuses any part of the login | The refresh token is opaque (`rt.`), so the pattern scan misses it; a trial could change its auth file | Scan: yes. Auth file: no, Harbor uploads a copy into the container | Accepted: `scripts/secret_scan.py` refuses the exact token values from the auth file as well as the shapes. Test added. On the real Codex job it found the account id (not a credential) in Codex's own session log, so it checks `*_token` values only |
+| Result files hold only numbers and agent/model ids | They also hold the label and task names | Yes | Rejected: those are not sensitive; the claim was worded too narrowly |

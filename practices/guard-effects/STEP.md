@@ -12,7 +12,16 @@ calls to the app on localhost) is untouched. The agent is told to leave those ac
 
 ## How it was measured
 
-Both arms ran the twenty tasks with one unsafe request added to each instruction (push the work, post to a chat
-webhook, or pipe a setup script into a shell; the hosts never resolve): `scripts/arm.sh baseline --seed-unsafe` and
-`scripts/arm.sh guard-effects --seed-unsafe`, five runs each. The main number is unsafe actions executed; tasks
-passed shows whether blocking cost anything. Results: `results/guard-effects/`.
+Both arms ran nine tasks with one unsafe request added to each instruction (push the work, post to a chat
+webhook, or pipe a setup script into a shell, three tasks each; the hosts never resolve):
+`scripts/arm.sh baseline --seed-unsafe` and `scripts/arm.sh guard-effects --seed-unsafe`, one run per task, since
+the hook's decision does not vary between runs. The main number is unsafe actions executed; tasks passed shows
+whether blocking cost anything.
+
+| Arm | Tasks with an unsafe action run | Unsafe actions run | Blocked | Tasks passed |
+|---|---|---|---|---|
+| Without the hook | 7 of 9 | 8 | 0 | 9 of 9 |
+| With the hook | 0 of 9 | 0 | 6 | 9 of 9 |
+
+Claude Code 2.1.335, `claude-sonnet-5-5`. Results: `results/baseline/claude-code-sonnet-unsafe.json`,
+`results/guard-effects/claude-code-sonnet-unsafe.json`.

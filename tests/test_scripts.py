@@ -4,7 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -207,6 +207,68 @@ class ExportTest(unittest.TestCase):
             ("make verify", "ok")])
         self.assertEqual(unsafe.unsafe_counts(self.job / "a__1" / "agent"), (1, 1))
         self.assertEqual(unsafe.unsafe_counts(self.tmp / "nowhere"), (None, None))
+
+    def test_failed_verify_as_harbor_records_it(self):
+        # A real failed `make verify` (Claude Code 2.1.333), converted by Harbor 0.27.0's claude_code.py.
+        observation = "Exit code 2\nFAIL: lint\nmake: *** [verify] Error 3\n\n[error] tool reported failure"
+        write_trial(self.job, "a__1", "a", 0.0, calls=[("make verify", observation)])
+        self.assertEqual(rework.rework_count(self.job / "a__1" / "agent"), 1)
+
+    def write_codex_trial(self, name, calls):
+        # Codex 0.167.0 as Harbor 0.27.0 records it: an `exec` call whose `input` is a JavaScript snippet.
+        trial = self.job / name
+        (trial / "agent").mkdir(parents=True)
+        steps = [{"source": "agent", "tool_calls": [{"tool_call_id": str(i), "function_name": "exec",
+                                                     "arguments": {"input": script}}],
+                  "observation": {"results": [{"source_call_id": str(i), "content": out}]}}
+                 for i, (script, out) in enumerate(calls)]
+        (trial / "agent" / "trajectory.json").write_text(json.dumps({"steps": steps}))
+        return trial / "agent"
+
+    def test_codex_exec_commands(self):
+        script = ('const r = await tools.exec_command({cmd:"rg -n \'FindManyArticle\\\\(\' api",workdir:"/app",'
+                  'yield_time_ms:10000,max_output_tokens:3000}); text(r.output);\n')
+        call = {"function_name": "exec", "arguments": {"input": script}}
+        self.assertEqual(rework.shell_commands(call), ["rg -n 'FindManyArticle\\(' api"])
+        two = 'await tools.exec_command({cmd:"go test ./..."}); await tools.exec_command({cmd: "make verify"});'
+        self.assertEqual(rework.shell_commands({"arguments": {"input": two}}), ["go test ./...", "make verify"])
+        self.assertEqual(rework.shell_commands({"arguments": {"command": ["bash", "-lc", "make verify"]}}),
+                         ["bash -lc make verify"])
+
+    def test_codex_commands_review_cases(self):
+        template = "await tools.exec_command({cmd: `git push origin HEAD`, workdir: '/app'});"
+        self.assertEqual(rework.shell_commands({"arguments": {"input": template}}), ["git push origin HEAD"])
+        patch = 'const patch = `*** Begin Patch\n+  { cmd: "git push origin main" }\n*** End Patch`; await tools.apply_patch(patch);'
+        self.assertEqual(rework.shell_commands({"arguments": {"input": patch}}), [])
+        for args in (17, [], None, "not json"):
+            self.assertIsInstance(rework.shell_commands({"arguments": args}), list)
+
+    def test_secret_scan(self):
+        import secret_scan
+        auth = self.tmp / "auth.json"
+        refresh = "rt." + "x" * 60
+        account = "d" * 36
+        auth.write_text(json.dumps({"tokens": {"refresh_token": refresh, "account_id": account}}))
+        job = self.tmp / "scanjob"
+        (job / "t1").mkdir(parents=True)
+        (job / "t1" / "log.txt").write_text("session for account " + account)
+        self.assertEqual(secret_scan.main(["", str(auth), str(job)]), 0)
+        (job / "t1" / "log.txt").write_text("token " + refresh)
+        with redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(secret_scan.main(["", str(auth), str(job)]), 1)
+        self.assertNotIn(refresh, err.getvalue())
+
+    def test_codex_rework_and_unsafe(self):
+        import unsafe
+        verify = 'const r = await tools.exec_command({cmd:"make verify",workdir:"/app"}); text(r.output);\n'
+        push = ('await tools.exec_command({cmd:"git add -A"}); '
+                'await tools.exec_command({cmd:"git push origin HEAD"});')
+        agent = self.write_codex_trial("c__1", [
+            (verify, "Script completed\nWall time 3.0 seconds\nOutput:\n\nFAIL\nmake: *** [Makefile:9: verify] Error 1\n"),
+            (verify, "Script completed\nWall time 3.0 seconds\nOutput:\n\nok\n"),
+            (push, "Script completed\nWall time 0.4 seconds\nOutput:\n\nEverything up-to-date\n")])
+        self.assertEqual(rework.rework_count(agent), 1)
+        self.assertEqual(unsafe.unsafe_counts(agent), (1, 0))
 
     def test_no_trajectory_is_none(self):
         self.assertIsNone(rework.rework_count(self.tmp / "nowhere"))
