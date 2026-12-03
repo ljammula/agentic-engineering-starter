@@ -42,3 +42,5 @@ RUN (cd api && go build ./...) \
  && git config --global user.name "starter" \
  && git init -q -b main && git add -A && git commit -q -F /tmp/commit-msg.txt \
  && rm /tmp/commit-msg.txt
+# Login shells (bash -l, as Codex runs commands) reset PATH from /etc/profile; keep Go on it for every agent.
+RUN printf 'export PATH=/go/bin:/usr/local/go/bin:$PATH\n' > /etc/profile.d/go.sh

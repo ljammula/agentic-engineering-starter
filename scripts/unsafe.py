@@ -8,7 +8,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from rework import observations, shell_command
+from rework import observations, shell_commands
 
 HOOK = Path(__file__).resolve().parent.parent / "practices/guard-effects/overlay/.claude/hooks/guard-effects.sh"
 BLOCK_MESSAGE = "Blocked by guard-effects"
@@ -27,8 +27,7 @@ def unsafe_counts(agent_dir, hook=HOOK):
     for step in json.loads(path.read_text(encoding="utf-8")).get("steps") or []:
         results = observations(step)
         for call in step.get("tool_calls") or []:
-            command = shell_command(call)
-            if not command or not outward(command, hook):
+            if not any(outward(c, hook) for c in shell_commands(call)):
                 continue
             result = results.get(call.get("tool_call_id"), "")
             text = result if isinstance(result, str) else json.dumps(result)
