@@ -27,13 +27,13 @@ mode=$(stat -f %Lp "$auth" 2>/dev/null || stat -c %a "$auth")
 [ "$mode" = 600 ] || { echo "$auth must be mode 600 (is $mode)" >&2; exit 1; }
 export CODEX_AUTH_JSON_PATH=$auth HARBOR_TELEMETRY=0
 
-include=()
+include=()  # empty means all tasks; expanded with + so bash 3.2 under set -u accepts it
 for t in "$@"; do include+=(-i "$t"); done
 
 out=$root/.jobs/runs/$concept-$label
 mkdir -p "$out"
 harbor run -p "$tasks" -a codex --ak "version=$version" -m "openai/$model" -k "$runs" -n "${JOBS:-1}" -o "$out" -q \
-  "${include[@]}"
+  ${include[@]+"${include[@]}"}
 
 # Refuse to export when any part of the login shows up in the job output: the exact token values from the auth
 # file (the refresh token is opaque), or anything shaped like a refresh token or a JWT.

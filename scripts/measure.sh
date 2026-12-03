@@ -28,14 +28,14 @@ if [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
 fi
 export CLAUDE_CODE_OAUTH_TOKEN HARBOR_TELEMETRY=0
 
-include=()
+include=()  # empty means all tasks; expanded with + so bash 3.2 under set -u accepts it
 for t in "$@"; do include+=(-i "$t"); done
 
 out=$root/.jobs/runs/$concept-$label
 mkdir -p "$out"
 # The token goes in as a ${VAR} template so Harbor resolves it and scrubs its value from the trial directory.
 harbor run -p "$tasks" -a claude-code --ak "version=$version" -m "anthropic/$model" -k "$runs" -n "${JOBS:-2}" -o "$out" -q \
-  --ae CLAUDE_FORCE_OAUTH=1 --ae 'CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN}' "${include[@]}"
+  --ae CLAUDE_FORCE_OAUTH=1 --ae 'CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN}' ${include[@]+"${include[@]}"}
 
 if grep -rIl --exclude-dir=node_modules 'sk-ant-o' "$out" >/dev/null 2>&1; then
   echo "a token-shaped string is in $out; not exporting (delete the job directory)" >&2

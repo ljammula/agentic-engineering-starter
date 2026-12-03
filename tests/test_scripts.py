@@ -274,5 +274,42 @@ class ExportTest(unittest.TestCase):
         self.assertIsNone(rework.rework_count(self.tmp / "nowhere"))
 
 
+class MeasureScriptTest(unittest.TestCase):
+    """The measure scripts run under macOS /bin/bash 3.2, where set -u rejects an empty "${a[@]}"."""
+
+    def run_script(self, name, env, *tasks):
+        import shutil
+        import subprocess
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "scripts").mkdir()
+        shutil.copy(Path(__file__).resolve().parent.parent / "scripts" / name, tmp / "scripts" / name)
+        bindir = tmp / "bin"
+        bindir.mkdir()
+        args_file = tmp / "harbor-args"
+        harbor = bindir / "harbor"
+        harbor.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "' + str(args_file) + '"\nexit 3\n')
+        harbor.chmod(0o755)
+        full_env = {"PATH": f"{bindir}:/usr/bin:/bin", "HOME": str(tmp), **env}
+        proc = subprocess.run(["/bin/bash", str(tmp / "scripts" / name), "tasks", "baseline", "x", "1", *tasks],
+                              env=full_env, capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 3, proc.stderr)  # stopped by the fake harbor, not by bash
+        return args_file.read_text().splitlines()
+
+    def codex_env(self):
+        home = Path(tempfile.mkdtemp())
+        (home / "auth.json").write_text("{}")
+        (home / "auth.json").chmod(0o600)
+        return {"CODEX_HOME_DIR": str(home)}
+
+    def test_codex_all_tasks_and_named_tasks(self):
+        self.assertNotIn("-i", self.run_script("measure-codex.sh", self.codex_env()))
+        args = self.run_script("measure-codex.sh", self.codex_env(), "a", "b")
+        self.assertEqual(args[-4:], ["-i", "a", "-i", "b"])
+
+    def test_claude_all_tasks(self):
+        args = self.run_script("measure.sh", {"CLAUDE_CODE_OAUTH_TOKEN": "t"})
+        self.assertNotIn("-i", args)
+
+
 if __name__ == "__main__":
     unittest.main()
