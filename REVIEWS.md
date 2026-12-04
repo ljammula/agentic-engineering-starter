@@ -40,3 +40,28 @@ numbers; three held (CLI pinning, the image change, `METHOD.md` against the resu
 | Rework counts exactly the failed `make verify` runs | Output sent to `/dev/null` hides a failure; a later `make build` failure in the same call counts as rework | Yes | Rejected as a fix, recorded as limits in `scripts/rework.py`: no parser sees discarded output, and no such call is in the 126 trajectories so far |
 | Codex export refuses any part of the login | The refresh token is opaque (`rt.`), so the pattern scan misses it; a trial could change its auth file | Scan: yes. Auth file: no, Harbor uploads a copy into the container | Accepted: `scripts/secret_scan.py` refuses the exact token values from the auth file as well as the shapes. Test added. On the real Codex job it found the account id (not a credential) in Codex's own session log, so it checks `*_token` values only |
 | Result files hold only numbers and agent/model ids | They also hold the label and task names | Yes | Rejected: those are not sensitive; the claim was worded too narrowly |
+
+## Round 4: the Codex arm and its results (2026-12-04)
+
+Eight claims on the secret scan, the bash 3.2 fix, the `AGENTS.md` overlay, the tests and the Codex result files;
+four held (app JWTs pass, bash 3.2 runs, the slice file adds up, `STEP.md` numbers match the result files).
+
+| Claim | Finding | Reproduced | Outcome |
+|---|---|---|---|
+| The scan refuses any `*_token` value and never prints a secret | Values under 20 characters are skipped; a secret in a file name passed, and the hit's path was printed | Short values: yes, by design (Codex login tokens are long; short values would match ordinary text). Name: yes | Short values rejected, the claim was worded too broadly. Names accepted: file and folder names are scanned, and a hit names only the scanned directory. Test added |
+| An undecodable JWT payload fails closed, never crashes | Deeply nested JSON raises `RecursionError` | Yes | Accepted: `RecursionError` counts as a hit. Test added |
+| The sync test catches `AGENTS.md` drift | Only the skill steps were compared; the instruction line could drift | Yes | Accepted: the test also checks the instruction line and its check commands against `CLAUDE.md` |
+| The tests would catch a regression | No case for a bare `refresh_token`, file names, Claude named tasks | Yes | Accepted: cases added; the names and nesting cases fail on the old scanner |
+
+## Round 4b: code review of the round 4 fixes (2026-12-04)
+
+| Finding | Reproduced | Outcome |
+|---|---|---|
+| The measure-script tests fail on Linux: GNU `stat -f` is file-system status, so the `\|\|` fallback never runs | Yes (python:3.12 container) | Accepted: the scripts read the mode with Python's `os.stat`; the tests put the running interpreter on `PATH` |
+| A JWT header cut from its payload (wrapped, split) passes; the old scan flagged any `eyJhbGciOi` | Yes | Accepted: a header with no payload after it counts as a hit. Tests added |
+| A truncated app JWT blocks the export | Yes | Rejected: fail closed is the intended trade; the operator deletes the job directory |
+| `STEP.md` command counts are not in the result files | Yes | Accepted: marked as read from the run logs |
+| The missed-task result is one task chosen after the screen; `METHOD.md` did not say so | Yes | Accepted: limits added to `METHOD.md` and both `STEP.md` files |
+| Round 4's row says the nesting case fails on the old scanner | No: on the old scanner under Python 3.12 the nesting case raised `RecursionError` (test error) | Rejected |
+| `STEP.md` step 1 reads as for Codex too | Yes | Accepted: Claude Code and Codex steps are separate |
+| A dangling symlink or FIFO crashes or hangs the scan (before this change) | Yes by reading | Accepted: only regular files are read, an unreadable one counts as a hit. Test added |

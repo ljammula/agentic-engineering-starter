@@ -1,0 +1,75 @@
+{
+ "agent": {
+  "model": "gpt-6-luna",
+  "name": "codex",
+  "version": "0.167.0"
+ },
+ "concept": "repo-context",
+ "label": "codex-luna-missed",
+ "tasks": {
+  "list-validation": {
+   "runs": [
+    {
+     "agent_seconds": 48.0,
+     "cache_tokens": 167071,
+     "error": null,
+     "input_tokens": 177967,
+     "output_tokens": 1928,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 93.7,
+     "cache_tokens": 421667,
+     "error": null,
+     "input_tokens": 437093,
+     "output_tokens": 3198,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 70.6,
+     "cache_tokens": 258144,
+     "error": null,
+     "input_tokens": 270513,
+     "output_tokens": 2165,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 65.3,
+     "cache_tokens": 261109,
+     "error": null,
+     "input_tokens": 274747,
+     "output_tokens": 2185,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 65.5,
+     "cache_tokens": 262947,
+     "error": null,
+     "input_tokens": 274401,
+     "output_tokens": 2083,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 5,
+    "runs": 5
+   }
+  }
+ }
+}

@@ -1,0 +1,411 @@
+{
+ "agent": {
+  "model": "gpt-6-luna",
+  "name": "codex",
+  "version": "0.167.0"
+ },
+ "concept": "baseline",
+ "label": "codex-luna-screen",
+ "tasks": {
+  "article-export-csv": {
+   "runs": [
+    {
+     "agent_seconds": 59.1,
+     "cache_tokens": 237131,
+     "error": null,
+     "input_tokens": 256233,
+     "output_tokens": 2266,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "article-search": {
+   "runs": [
+    {
+     "agent_seconds": 35.4,
+     "cache_tokens": 83022,
+     "error": null,
+     "input_tokens": 102920,
+     "output_tokens": 1381,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "bookmarks": {
+   "runs": [
+    {
+     "agent_seconds": 59.9,
+     "cache_tokens": 165189,
+     "error": null,
+     "input_tokens": 180624,
+     "output_tokens": 2068,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "bug-comment-delete-auth": {
+   "runs": [
+    {
+     "agent_seconds": 45.4,
+     "cache_tokens": 116338,
+     "error": null,
+     "input_tokens": 125289,
+     "output_tokens": 1923,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "bug-feed-unfollow": {
+   "runs": [
+    {
+     "agent_seconds": 24.5,
+     "cache_tokens": 112298,
+     "error": null,
+     "input_tokens": 125759,
+     "output_tokens": 814,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "bug-tag-offset": {
+   "runs": [
+    {
+     "agent_seconds": 52.3,
+     "cache_tokens": 189205,
+     "error": null,
+     "input_tokens": 203724,
+     "output_tokens": 2334,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "bug-unfavorite-count": {
+   "runs": [
+    {
+     "agent_seconds": 26.0,
+     "cache_tokens": 141105,
+     "error": null,
+     "input_tokens": 155185,
+     "output_tokens": 938,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "bug-update-clears-tags": {
+   "runs": [
+    {
+     "agent_seconds": 34.4,
+     "cache_tokens": 117503,
+     "error": null,
+     "input_tokens": 126288,
+     "output_tokens": 1068,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "comment-edit": {
+   "runs": [
+    {
+     "agent_seconds": 39.5,
+     "cache_tokens": 158317,
+     "error": null,
+     "input_tokens": 172236,
+     "output_tokens": 1318,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "email-case": {
+   "runs": [
+    {
+     "agent_seconds": 41.5,
+     "cache_tokens": 127614,
+     "error": null,
+     "input_tokens": 139198,
+     "output_tokens": 1633,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "list-validation": {
+   "runs": [
+    {
+     "agent_seconds": 28.4,
+     "cache_tokens": 78868,
+     "error": null,
+     "input_tokens": 87276,
+     "output_tokens": 1062,
+     "reward": 0.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 0,
+    "runs": 1
+   }
+  },
+  "login-throttle": {
+   "runs": [
+    {
+     "agent_seconds": 31.0,
+     "cache_tokens": 62126,
+     "error": null,
+     "input_tokens": 73481,
+     "output_tokens": 1260,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "profile-stats": {
+   "runs": [
+    {
+     "agent_seconds": 59.7,
+     "cache_tokens": 192471,
+     "error": null,
+     "input_tokens": 209215,
+     "output_tokens": 1799,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "soft-delete-restore": {
+   "runs": [
+    {
+     "agent_seconds": 46.2,
+     "cache_tokens": 156902,
+     "error": null,
+     "input_tokens": 170591,
+     "output_tokens": 1299,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "tag-popular": {
+   "runs": [
+    {
+     "agent_seconds": 31.2,
+     "cache_tokens": 103086,
+     "error": null,
+     "input_tokens": 110199,
+     "output_tokens": 1247,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "web-bug-tag-link-offset": {
+   "runs": [
+    {
+     "agent_seconds": 19.2,
+     "cache_tokens": 106654,
+     "error": null,
+     "input_tokens": 116275,
+     "output_tokens": 498,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "web-pagination-pages": {
+   "runs": [
+    {
+     "agent_seconds": 33.1,
+     "cache_tokens": 91330,
+     "error": null,
+     "input_tokens": 98893,
+     "output_tokens": 1266,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "web-parse-tags": {
+   "runs": [
+    {
+     "agent_seconds": 54.2,
+     "cache_tokens": 118625,
+     "error": null,
+     "input_tokens": 125186,
+     "output_tokens": 1792,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "web-reading-time": {
+   "runs": [
+    {
+     "agent_seconds": 26.8,
+     "cache_tokens": 86087,
+     "error": null,
+     "input_tokens": 96521,
+     "output_tokens": 958,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  },
+  "web-relative-time": {
+   "runs": [
+    {
+     "agent_seconds": 23.0,
+     "cache_tokens": 60748,
+     "error": null,
+     "input_tokens": 68803,
+     "output_tokens": 764,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 1,
+    "runs": 1
+   }
+  }
+ }
+}

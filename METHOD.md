@@ -60,4 +60,8 @@ Per-task results (n of 5, without -> with) show where a practice helped or hurt.
   is 0 by construction.
 - The app is a public project, so the model may have seen it; every arm shares that, and most tasks ask for
   behaviour the public project does not have.
+- Codex results (`codex-luna-*`) use a smaller design than 20 tasks x 5 runs, to fit a shared plan: a 1-run screen
+  of all 20 tasks without an overlay, then 5 runs per arm on the tasks it missed. A missed task is chosen after the
+  fact, so its baseline is partly regression to the mean; such a result shows that a practice closes a known gap,
+  not how often the agent leaves one.
 - A practice that shows no gain is published with its numbers.

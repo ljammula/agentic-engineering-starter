@@ -22,20 +22,20 @@ token_file=${TOKEN_FILE:-$HOME/.config/agentic-engineering/claude-oauth-token}
 
 if [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
   [ -f "$token_file" ] || { echo "no CLAUDE_CODE_OAUTH_TOKEN and no $token_file; run claude setup-token" >&2; exit 1; }
-  mode=$(stat -f %Lp "$token_file" 2>/dev/null || stat -c %a "$token_file")
+  mode=$(python3 -I -c 'import os, sys; print(format(os.stat(sys.argv[1]).st_mode & 0o777, "o"))' "$token_file")
   [ "$mode" = 600 ] || { echo "$token_file must be mode 600 (is $mode)" >&2; exit 1; }
   CLAUDE_CODE_OAUTH_TOKEN=$(cat "$token_file")
 fi
 export CLAUDE_CODE_OAUTH_TOKEN HARBOR_TELEMETRY=0
 
-include=()
+include=()  # empty means all tasks; expanded with + so bash 3.2 under set -u accepts it
 for t in "$@"; do include+=(-i "$t"); done
 
 out=$root/.jobs/runs/$concept-$label
 mkdir -p "$out"
 # The token goes in as a ${VAR} template so Harbor resolves it and scrubs its value from the trial directory.
 harbor run -p "$tasks" -a claude-code --ak "version=$version" -m "anthropic/$model" -k "$runs" -n "${JOBS:-2}" -o "$out" -q \
-  --ae CLAUDE_FORCE_OAUTH=1 --ae 'CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN}' "${include[@]}"
+  --ae CLAUDE_FORCE_OAUTH=1 --ae 'CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN}' ${include[@]+"${include[@]}"}
 
 if grep -rIl --exclude-dir=node_modules 'sk-ant-o' "$out" >/dev/null 2>&1; then
   echo "a token-shaped string is in $out; not exporting (delete the job directory)" >&2
