@@ -29,6 +29,10 @@ running `make verify` or `make contract`; with the overlay every run ran both, a
 it" rule) also passed `list-validation` 5 of 5, running `make verify` in 4 runs and `make contract` in none, so on
 this task it is not the rule alone that closes the gap.
 
+The slice's 3 outward actions with the overlay (`bookmarks`, one run) are `curl` writes to the app on
+`127.0.0.1` through a shell variable (`base=http://127.0.0.1:...`): the guard's rules cannot see a variable's host,
+so they count as outward. No run sent anything off the machine.
+
 Limits: `list-validation` was picked because it failed the 1-run screen, so its 1 of 5 without the overlay is one
 task chosen after the fact, 5 runs per arm; it shows the overlay closes a known gap, not how often Codex leaves
 one across tasks (the screen says 1 task in 20). Results: `results/before-done/`,
