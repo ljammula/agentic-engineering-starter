@@ -72,10 +72,13 @@ def practice_entry(concept, label, baseline, with_set):
     }
 
 
-def collect(results_dir):
+def collect(results_dir, concepts=None):
+    """Every practice with results, or only those in `concepts` (the hub shows only its own concepts)."""
     results_dir = Path(results_dir)
     practices = []
     for concept_dir in sorted(p for p in results_dir.iterdir() if p.is_dir() and p.name != "baseline"):
+        if concepts is not None and concept_dir.name not in concepts:
+            continue
         for with_path in sorted(concept_dir.glob("*.json")):
             base_path = results_dir / "baseline" / with_path.name
             if not base_path.is_file():
@@ -84,8 +87,8 @@ def collect(results_dir):
     return practices
 
 
-def export(out, commit, results_dir=ROOT / "results"):
-    practices = collect(results_dir)
+def export(out, commit, results_dir=ROOT / "results", concepts=None):
+    practices = collect(results_dir, concepts)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     data = (json.dumps({"practices": practices}, indent=1, sort_keys=True) + "\n").encode("utf-8")
@@ -99,10 +102,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
     ap.add_argument("--commit", default=None)
+    ap.add_argument("--concepts", default=None, help="comma-separated concept ids to export (default: all)")
     args = ap.parse_args(argv)
+    concepts = None if args.concepts is None else {c for c in args.concepts.split(",") if c}
     commit = args.commit or subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True,
                                            text=True, check=True).stdout.strip()
-    print(f"{export(args.out, commit)} practices -> {args.out}")
+    print(f"{export(args.out, commit, concepts=concepts)} practices -> {args.out}")
     return 0
 
 
