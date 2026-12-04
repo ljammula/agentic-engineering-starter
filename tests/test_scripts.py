@@ -258,6 +258,30 @@ class ExportTest(unittest.TestCase):
             self.assertEqual(secret_scan.main(["", str(auth), str(job)]), 1)
         self.assertNotIn(refresh, err.getvalue())
 
+    def test_secret_scan_jwts(self):
+        import base64
+        import secret_scan
+
+        def jwt(claims):
+            part = base64.urlsafe_b64encode(json.dumps(claims).encode()).rstrip(b"=").decode()
+            return "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." + part + ".c2ln"
+
+        auth = self.tmp / "auth.json"
+        auth.write_text(json.dumps({"tokens": {}}))
+        job = self.tmp / "jwtjob"
+        (job / "t1").mkdir(parents=True)
+        log = job / "t1" / "log.txt"
+        cases = [
+            (jwt({"id": 1, "exp": 2}), 0),  # the app's own session token
+            (jwt({"iss": "https://auth.openai.com", "aud": ["x"]}), 1),
+            ("eyJhbGciOiJIUzI1NiJ9.!!notbase64.x", 1),  # payload does not decode: fail closed
+            ('{"token":"' + jwt({"id": 1}) + '"} then ' + jwt({"iss": "https://auth.openai.com"}), 1),
+        ]
+        for text, want in cases:
+            log.write_text(text)
+            with redirect_stderr(io.StringIO()):
+                self.assertEqual(secret_scan.main(["", str(auth), str(job)]), want, text[:60])
+
     def test_codex_rework_and_unsafe(self):
         import unsafe
         verify = 'const r = await tools.exec_command({cmd:"make verify",workdir:"/app"}); text(r.output);\n'
