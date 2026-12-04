@@ -277,10 +277,39 @@ class ExportTest(unittest.TestCase):
             ("eyJhbGciOiJIUzI1NiJ9.!!notbase64.x", 1),  # payload does not decode: fail closed
             ('{"token":"' + jwt({"id": 1}) + '"} then ' + jwt({"iss": "https://auth.openai.com"}), 1),
         ]
+        nested = base64.urlsafe_b64encode(b"[" * 200000 + b"]" * 200000).rstrip(b"=").decode()
+        cases.append(("eyJhbGciOiJIUzI1NiJ9." + nested + ".x", 1))  # too deep to decode: fail closed, no crash
+        cases.append(("the key refresh_token alone", 1))
+        cases.append(("wrapped eyJhbGciOiJSUzI1NiJ9\n.eyJpc3MiOiJ4In0.x", 1))  # header cut from its payload: fail closed
+        cases.append(("cut off eyJhbGciOiJSUzI1NiJ9", 1))
         for text, want in cases:
             log.write_text(text)
             with redirect_stderr(io.StringIO()):
                 self.assertEqual(secret_scan.main(["", str(auth), str(job)]), want, text[:60])
+
+    def test_secret_scan_skips_links_and_fifos(self):
+        import secret_scan
+        auth = self.tmp / "auth.json"
+        auth.write_text(json.dumps({"tokens": {}}))
+        job = self.tmp / "linkjob"
+        (job / "t1").mkdir(parents=True)
+        (job / "t1" / "dangling").symlink_to(job / "nowhere")
+        os.mkfifo(job / "t1" / "pipe")
+        self.assertEqual(secret_scan.main(["", str(auth), str(job)]), 0)
+
+    def test_secret_scan_names(self):
+        import secret_scan
+        auth = self.tmp / "auth.json"
+        refresh = "rt." + "y" * 60
+        auth.write_text(json.dumps({"tokens": {"refresh_token": refresh}}))
+        for kind in ("file", "folder"):
+            job = self.tmp / ("namejob-" + kind)
+            (job / "t1").mkdir(parents=True)
+            target = job / "t1" / ("x-" + refresh)
+            target.write_text("") if kind == "file" else target.mkdir()
+            with redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(secret_scan.main(["", str(auth), str(job)]), 1, kind)
+            self.assertNotIn(refresh, err.getvalue())
 
     def test_codex_rework_and_unsafe(self):
         import unsafe
@@ -313,7 +342,7 @@ class MeasureScriptTest(unittest.TestCase):
         harbor = bindir / "harbor"
         harbor.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "' + str(args_file) + '"\nexit 3\n')
         harbor.chmod(0o755)
-        full_env = {"PATH": f"{bindir}:/usr/bin:/bin", "HOME": str(tmp), **env}
+        full_env = {"PATH": f"{bindir}:{Path(sys.executable).parent}:/usr/bin:/bin", "HOME": str(tmp), **env}
         proc = subprocess.run(["/bin/bash", str(tmp / "scripts" / name), "tasks", "baseline", "x", "1", *tasks],
                               env=full_env, capture_output=True, text=True)
         self.assertEqual(proc.returncode, 3, proc.stderr)  # stopped by the fake harbor, not by bash
@@ -330,9 +359,11 @@ class MeasureScriptTest(unittest.TestCase):
         args = self.run_script("measure-codex.sh", self.codex_env(), "a", "b")
         self.assertEqual(args[-4:], ["-i", "a", "-i", "b"])
 
-    def test_claude_all_tasks(self):
-        args = self.run_script("measure.sh", {"CLAUDE_CODE_OAUTH_TOKEN": "t"})
-        self.assertNotIn("-i", args)
+    def test_claude_all_tasks_and_named_tasks(self):
+        env = {"CLAUDE_CODE_OAUTH_TOKEN": "t"}
+        self.assertNotIn("-i", self.run_script("measure.sh", env))
+        args = self.run_script("measure.sh", env, "a", "b")
+        self.assertEqual(args[-4:], ["-i", "a", "-i", "b"])
 
 
 class OverlaySyncTest(unittest.TestCase):
@@ -340,7 +371,13 @@ class OverlaySyncTest(unittest.TestCase):
         overlay = Path(__file__).resolve().parent.parent / "practices" / "before-done" / "overlay"
         skill = (overlay / ".claude" / "skills" / "before-done" / "SKILL.md").read_text(encoding="utf-8")
         steps = skill.split("---", 2)[2].strip().split("\n", 1)[1].strip()
-        self.assertIn(steps, (overlay / "AGENTS.md").read_text(encoding="utf-8"))
+        agents = (overlay / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn(steps, agents)
+        # The instruction line: same opening and the same check commands, the skill reference aside.
+        claude = (overlay / "CLAUDE.md").read_text(encoding="utf-8").strip()
+        opening, _, checks = claude.partition("). ")
+        self.assertTrue(opening.startswith("Before you report a task as finished, follow the before-done skill"))
+        self.assertIn('Before you report a task as finished, follow "Before you say done" below. ' + checks, agents)
 
 
 if __name__ == "__main__":

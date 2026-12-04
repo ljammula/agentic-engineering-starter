@@ -23,6 +23,7 @@ The files for this app are in `overlay/`; compare yours with them.
 
 Codex CLI (`gpt-6-luna`), on the one task Codex missed in a 20-task screen without the overlay (`list-validation`),
 five runs each (`codex-luna-missed`): 1 of 5 without `overlay/`, 5 of 5 with it (`scripts/arm.sh repo-context`).
-The misses ran neither `make verify` nor `make contract`; with the overlay 4 of 5 runs ran `make verify`, none
-ran `make contract`, and the fifth passed with neither. Results: `results/repo-context/`,
+Read from the run logs: the misses ran neither `make verify` nor `make contract`; with the overlay 4 of 5 runs ran `make verify`, none
+ran `make contract`, and the fifth passed with neither. One task, picked because it failed the screen
+(see `METHOD.md`, Limits). Results: `results/repo-context/`,
 `results/baseline/`.

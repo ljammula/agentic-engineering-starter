@@ -23,7 +23,7 @@ home=${CODEX_HOME_DIR:-$HOME/.config/agentic-engineering/codex-home}
 auth=$home/auth.json
 
 [ -f "$auth" ] || { echo "no $auth; run: CODEX_HOME=$home codex login" >&2; exit 1; }
-mode=$(stat -f %Lp "$auth" 2>/dev/null || stat -c %a "$auth")
+mode=$(python3 -I -c 'import os, sys; print(format(os.stat(sys.argv[1]).st_mode & 0o777, "o"))' "$auth")
 [ "$mode" = 600 ] || { echo "$auth must be mode 600 (is $mode)" >&2; exit 1; }
 export CODEX_AUTH_JSON_PATH=$auth HARBOR_TELEMETRY=0
 
