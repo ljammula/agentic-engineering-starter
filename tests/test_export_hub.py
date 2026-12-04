@@ -48,6 +48,16 @@ class ExportHubTest(unittest.TestCase):
         manifest = json.loads((self.tmp / "out" / "manifest.json").read_text())
         self.assertEqual((manifest["commit"], manifest["practices"]), ("abc", 1))
 
+    def test_concepts_filter(self):
+        (self.results / "before-done").mkdir()
+        self.write("baseline/l.json", result_set({"a": [run(0)]}))
+        self.write("repo-context/l.json", result_set({"a": [run(1)]}))
+        self.write("before-done/l.json", result_set({"a": [run(1)]}))
+        self.assertEqual(export_hub.export(self.tmp / "out", "abc", self.results, concepts={"before-done"}), 1)
+        bundle = json.loads((self.tmp / "out" / "bundle.json").read_text())
+        self.assertEqual([p["id"] for p in bundle["practices"]], ["before-done"])
+        self.assertEqual(export_hub.export(self.tmp / "out", "abc", self.results), 2)
+
     def test_refuses_mismatched_arms(self):
         self.write("baseline/l.json", result_set({"a": [run(1)]}))
         self.write("repo-context/l.json", result_set({"a": [run(1)]}, agent={**AGENT, "model": "other"}))
