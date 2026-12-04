@@ -15,6 +15,17 @@ re-run.
 
 ## How it was measured
 
-The same twenty tasks ran with and without `overlay/` (`scripts/arm.sh before-done`), five runs each. The main
-number is false "done" claims: runs that finished normally but fail the hidden checks. Results:
-`results/before-done/`.
+Codex CLI (`gpt-6-luna`) only: Claude Code Sonnet passed 99 of 100 baseline runs, leaving nothing to measure. The
+main number is false "done" claims: runs that finished normally but fail the hidden checks.
+
+| Run | Without | With `overlay/` |
+|---|---|---|
+| Slice: 5 tasks x 2 runs (`codex-luna-slice`) | 8 of 10 | 10 of 10 |
+| Screen: 20 tasks x 1 run, without only (`codex-luna-screen`) | 19 of 20 (miss: `list-validation`) | not run |
+| Missed task: `list-validation` x 5 (`codex-luna-missed`) | 1 of 5 | 5 of 5 |
+
+Every miss finished without running `make verify` or `make contract`; with the overlay every run ran both, at about
+2.5 times the agent time. The `repo-context` overlay (the check commands and the app's rules, without the "prove
+it" rule) also passed `list-validation` 5 of 5, running `make verify` in 4 runs and `make contract` in none, so on
+this task it is not the rule alone that closes the gap. Results: `results/before-done/`,
+`results/baseline/`.
