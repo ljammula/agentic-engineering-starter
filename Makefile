@@ -1,7 +1,10 @@
 IMAGE := agentic-engineering-starter-app:1
 TASKS := $(sort $(dir $(wildcard tasks/*/task.toml)))
 
-PYTHON ?= python3
+# python3.12 when installed (system python3 may be 3.9; tomllib needs 3.11), else python3.
+ifeq ($(origin PYTHON),undefined)
+PYTHON := $(shell command -v python3.12 >/dev/null 2>&1 && echo python3.12 || echo python3)
+endif
 
 .PHONY: image app-check sync-taskkit check-taskkit check-tasks verify leak-check
 
