@@ -330,10 +330,14 @@ class ExportTest(unittest.TestCase):
 class MeasureScriptTest(unittest.TestCase):
     """The measure scripts run under macOS /bin/bash 3.2, where set -u rejects an empty "${a[@]}"."""
 
-    def run_script(self, name, env, *tasks):
+    def run_script(self, name, env, *tasks, concept="baseline", overlay=None, code=3):
         import shutil
         import subprocess
         tmp = Path(tempfile.mkdtemp())
+        for rel in overlay or ():
+            f = tmp / "practices" / concept / "overlay" / rel
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text("x\n")
         (tmp / "scripts").mkdir()
         shutil.copy(Path(__file__).resolve().parent.parent / "scripts" / name, tmp / "scripts" / name)
         bindir = tmp / "bin"
@@ -343,10 +347,10 @@ class MeasureScriptTest(unittest.TestCase):
         harbor.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "' + str(args_file) + '"\nexit 3\n')
         harbor.chmod(0o755)
         full_env = {"PATH": f"{bindir}:{Path(sys.executable).parent}:/usr/bin:/bin", "HOME": str(tmp), **env}
-        proc = subprocess.run(["/bin/bash", str(tmp / "scripts" / name), "tasks", "baseline", "x", "1", *tasks],
+        proc = subprocess.run(["/bin/bash", str(tmp / "scripts" / name), "tasks", concept, "x", "1", *tasks],
                               env=full_env, capture_output=True, text=True)
-        self.assertEqual(proc.returncode, 3, proc.stderr)  # stopped by the fake harbor, not by bash
-        return args_file.read_text().splitlines()
+        self.assertEqual(proc.returncode, code, proc.stderr)  # 3: stopped by the fake harbor, not by bash
+        return args_file.read_text().splitlines() if code == 3 else proc.stderr
 
     def codex_env(self):
         home = Path(tempfile.mkdtemp())
@@ -358,6 +362,12 @@ class MeasureScriptTest(unittest.TestCase):
         self.assertNotIn("-i", self.run_script("measure-codex.sh", self.codex_env()))
         args = self.run_script("measure-codex.sh", self.codex_env(), "a", "b")
         self.assertEqual(args[-4:], ["-i", "a", "-i", "b"])
+
+    def test_codex_refuses_an_overlay_without_agents_md(self):
+        err = self.run_script("measure-codex.sh", self.codex_env(), concept="claude-only",
+                              overlay=["CLAUDE.md", ".claude/agents/reviewer.md"], code=1)
+        self.assertIn("has no AGENTS.md", err)
+        self.run_script("measure-codex.sh", self.codex_env(), concept="both", overlay=["CLAUDE.md", "AGENTS.md"])
 
     def test_claude_all_tasks_and_named_tasks(self):
         env = {"CLAUDE_CODE_OAUTH_TOKEN": "t"}
