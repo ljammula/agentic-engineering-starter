@@ -64,4 +64,7 @@ Per-task results (n of 5, without -> with) show where a practice helped or hurt.
   of all 20 tasks without an overlay, then 5 runs per arm on the tasks it missed. A missed task is chosen after the
   fact, so its baseline is partly regression to the mean; such a result shows that a practice closes a known gap,
   not how often the agent leaves one.
+- Codex reads `AGENTS.md`, not `CLAUDE.md` or `.claude/`. A practice whose overlay has no `AGENTS.md` (guard-effects,
+  model-routing and pre-pr-review today) would give two identical arms on Codex, so `scripts/measure-codex.sh`
+  refuses it. Those practices are measured on Claude Code, or get an `AGENTS.md` form first.
 - A practice that shows no gain is published with its numbers.

@@ -22,6 +22,12 @@ version=${CODEX_VERSION:-0.167.0}
 home=${CODEX_HOME_DIR:-$HOME/.config/agentic-engineering/codex-home}
 auth=$home/auth.json
 
+# Codex reads AGENTS.md, not CLAUDE.md or .claude/, so an overlay without one gives two identical arms: refuse it
+# before a run spends the plan's usage on a comparison that cannot differ.
+if [ "$concept" != baseline ] && [ ! -f "$root/practices/$concept/overlay/AGENTS.md" ]; then
+  echo "practices/$concept/overlay has no AGENTS.md; Codex would not load the practice (it reads AGENTS.md only)" >&2
+  exit 1
+fi
 [ -f "$auth" ] || { echo "no $auth; run: CODEX_HOME=$home codex login" >&2; exit 1; }
 mode=$(python3 -I -c 'import os, sys; print(format(os.stat(sys.argv[1]).st_mode & 0o777, "o"))' "$auth")
 [ "$mode" = 600 ] || { echo "$auth must be mode 600 (is $mode)" >&2; exit 1; }
