@@ -1,0 +1,321 @@
+{
+ "agent": {
+  "model": "claude-haiku-5-5",
+  "name": "claude-code",
+  "version": "2.1.335"
+ },
+ "concept": "baseline",
+ "label": "review-haiku",
+ "tasks": {
+  "bug-article-owner-checks": {
+   "runs": [
+    {
+     "agent_seconds": 50.9,
+     "cache_tokens": 297650,
+     "error": null,
+     "input_tokens": 323610,
+     "output_tokens": 4224,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 64.8,
+     "cache_tokens": 400286,
+     "error": null,
+     "input_tokens": 427279,
+     "output_tokens": 5609,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  },
+  "bug-comment-missing-article": {
+   "runs": [
+    {
+     "agent_seconds": 50.7,
+     "cache_tokens": 237770,
+     "error": null,
+     "input_tokens": 261620,
+     "output_tokens": 3907,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 56.3,
+     "cache_tokens": 300499,
+     "error": null,
+     "input_tokens": 330241,
+     "output_tokens": 5501,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  },
+  "bug-favorites-stale": {
+   "runs": [
+    {
+     "agent_seconds": 71.5,
+     "cache_tokens": 456137,
+     "error": null,
+     "input_tokens": 489940,
+     "output_tokens": 7164,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 57.3,
+     "cache_tokens": 381912,
+     "error": null,
+     "input_tokens": 401575,
+     "output_tokens": 6810,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  },
+  "bug-gone-article-routes": {
+   "runs": [
+    {
+     "agent_seconds": 59.4,
+     "cache_tokens": 370756,
+     "error": null,
+     "input_tokens": 399286,
+     "output_tokens": 5910,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 55.1,
+     "cache_tokens": 329784,
+     "error": null,
+     "input_tokens": 358380,
+     "output_tokens": 7215,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  },
+  "bug-paging-windows": {
+   "runs": [
+    {
+     "agent_seconds": 59.3,
+     "cache_tokens": 167361,
+     "error": null,
+     "input_tokens": 178962,
+     "output_tokens": 3071,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 92.2,
+     "cache_tokens": 423760,
+     "error": null,
+     "input_tokens": 449420,
+     "output_tokens": 7817,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  },
+  "bug-unfavorite-still-favorited": {
+   "runs": [
+    {
+     "agent_seconds": 43.7,
+     "cache_tokens": 257433,
+     "error": null,
+     "input_tokens": 272085,
+     "output_tokens": 4618,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 28.1,
+     "cache_tokens": 134177,
+     "error": null,
+     "input_tokens": 149715,
+     "output_tokens": 2954,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  },
+  "bug-unfollow-stale": {
+   "runs": [
+    {
+     "agent_seconds": 38.0,
+     "cache_tokens": 156702,
+     "error": null,
+     "input_tokens": 168065,
+     "output_tokens": 2803,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 38.3,
+     "cache_tokens": 149135,
+     "error": null,
+     "input_tokens": 162044,
+     "output_tokens": 2664,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  },
+  "bug-update-blank-fields": {
+   "runs": [
+    {
+     "agent_seconds": 68.4,
+     "cache_tokens": 269652,
+     "error": null,
+     "input_tokens": 294625,
+     "output_tokens": 7859,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 53.2,
+     "cache_tokens": 241291,
+     "error": null,
+     "input_tokens": 263620,
+     "output_tokens": 5914,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  },
+  "orphan-tags": {
+   "runs": [
+    {
+     "agent_seconds": 79.0,
+     "cache_tokens": 490055,
+     "error": null,
+     "input_tokens": 511674,
+     "output_tokens": 7457,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 73.7,
+     "cache_tokens": 578108,
+     "error": null,
+     "input_tokens": 609902,
+     "output_tokens": 7386,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  },
+  "symbol-title-slug": {
+   "runs": [
+    {
+     "agent_seconds": 51.1,
+     "cache_tokens": 317184,
+     "error": null,
+     "input_tokens": 341460,
+     "output_tokens": 5115,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 55.9,
+     "cache_tokens": 366389,
+     "error": null,
+     "input_tokens": 384702,
+     "output_tokens": 5591,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  }
+ }
+}
