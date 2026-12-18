@@ -40,6 +40,30 @@ HTTP 404
 [Asserts]
 jsonpath "$.errors.article[0]" == "not found"
 
+GET {{host}}/api/articles/{{gone}}
+HTTP 404
+[Asserts]
+jsonpath "$.errors.article[0]" == "not found"
+
+PUT {{host}}/api/articles/{{gone}}
+Authorization: Token {{tokenA}}
+{"article": {"description": "edited"}}
+HTTP 404
+[Asserts]
+jsonpath "$.errors.article[0]" == "not found"
+
+DELETE {{host}}/api/articles/{{gone}}
+Authorization: Token {{tokenA}}
+HTTP 404
+[Asserts]
+jsonpath "$.errors.article[0]" == "not found"
+
+DELETE {{host}}/api/articles/{{gone}}/comments/1
+Authorization: Token {{tokenA}}
+HTTP 404
+[Asserts]
+jsonpath "$.errors.article[0]" == "not found"
+
 POST {{host}}/api/articles/never-written-{{uid}}/comments
 Authorization: Token {{tokenA}}
 {"comment": {"body": "anyone there?"}}

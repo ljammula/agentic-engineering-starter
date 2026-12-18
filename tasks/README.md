@@ -119,7 +119,9 @@ Measure them on their own: `scripts/measure.sh tasks baseline <label> <runs> bug
 
 The first batch of two-site tasks was passed by the bare agent in 8 of 8 runs (`review-pilot`, 2026-12-17):
 each instruction named both places. These four report one symptom and state only a general rule, so the other
-sites (three or four per task, in helpers, batch queries and other handlers) have to be found by reading:
+sites (three or four per task, in helpers, batch queries and other handlers) have to be found by reading. The
+seeded defects break the app's own visible Go tests in three of the four tasks (favorites, gone article, unfollow),
+so running `go test` points at some of the sites; only `bug-paging-windows` leaves them green:
 
 | Task | Reported | Also broken |
 |---|---|---|

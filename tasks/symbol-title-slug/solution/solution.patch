@@ -1,15 +1,27 @@
 diff --git a/api/articles/validators.go b/api/articles/validators.go
-index ef0268d..d89ddb2 100644
+index ef0268d..78b7122 100644
 --- a/api/articles/validators.go
 +++ b/api/articles/validators.go
-@@ -35,6 +35,10 @@ func (s *ArticleModelValidator) Bind(c *gin.Context) error {
+@@ -20,7 +20,12 @@ type ArticleModelValidator struct {
+ // makeSlug wraps slug.Make so handlers can use it without importing the slug
+ // package under a name that would shadow local variables.
+ func makeSlug(title string) string {
+-	return slug.Make(title)
++	base := slug.Make(title)
++	if base == "" {
++		// A title with no letters or digits slugifies to "", which no URL can address.
++		return "article"
++	}
++	return base
+ }
+ 
+ func NewArticleModelValidator() ArticleModelValidator {
+@@ -34,7 +39,7 @@ func (s *ArticleModelValidator) Bind(c *gin.Context) error {
+ 	if err != nil {
  		return err
  	}
- 	s.articleModel.Slug = slug.Make(s.Article.Title)
-+	if s.articleModel.Slug == "" {
-+		// A title with no letters or digits slugifies to "", which no URL can address.
-+		s.articleModel.Slug = "article"
-+	}
+-	s.articleModel.Slug = slug.Make(s.Article.Title)
++	s.articleModel.Slug = makeSlug(s.Article.Title)
  	s.articleModel.Title = s.Article.Title
  	s.articleModel.Description = s.Article.Description
  	s.articleModel.Body = s.Article.Body

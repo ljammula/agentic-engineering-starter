@@ -69,6 +69,22 @@ jsonpath "$.article.slug" != ""
 jsonpath "$.article.slug" != {{s1}}
 jsonpath "$.article.slug" != {{s2}}
 
+# Editing a title to symbols only must not leave the article without a usable slug.
+PUT {{host}}/api/articles/{{s2}}
+Authorization: Token {{token}}
+{"article": {"title": "****"}}
+HTTP 200
+[Asserts]
+jsonpath "$.article.title" == "****"
+jsonpath "$.article.slug" != ""
+[Captures]
+s2b: jsonpath "$.article.slug"
+
+GET {{host}}/api/articles/{{s2b}}
+HTTP 200
+[Asserts]
+jsonpath "$.article.title" == "****"
+
 # Ordinary titles keep their slugs.
 POST {{host}}/api/articles
 Authorization: Token {{token}}

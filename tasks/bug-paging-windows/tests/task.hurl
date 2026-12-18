@@ -95,6 +95,7 @@ HTTP 200
 jsonpath "$.articlesCount" == 5
 jsonpath "$.articles" count == 2
 jsonpath "$.articles[0].title" == "Page 5 {{uid}}"
+jsonpath "$.articles[1].title" == "Page 4 {{uid}}"
 
 GET {{host}}/api/articles/feed?limit=2&offset=2
 Authorization: Token {{tokenB}}
@@ -103,9 +104,34 @@ HTTP 200
 jsonpath "$.articlesCount" == 5
 jsonpath "$.articles" count == 2
 jsonpath "$.articles[0].title" == "Page 3 {{uid}}"
+jsonpath "$.articles[1].title" == "Page 2 {{uid}}"
 
 GET {{host}}/api/articles/feed?limit=2&offset=4
 Authorization: Token {{tokenB}}
+HTTP 200
+[Asserts]
+jsonpath "$.articlesCount" == 5
+jsonpath "$.articles" count == 1
+jsonpath "$.articles[0].title" == "Page 1 {{uid}}"
+
+# The list of all articles, as the report describes it.
+GET {{host}}/api/articles?limit=2&offset=0
+HTTP 200
+[Asserts]
+jsonpath "$.articlesCount" == 5
+jsonpath "$.articles" count == 2
+jsonpath "$.articles[0].title" == "Page 5 {{uid}}"
+jsonpath "$.articles[1].title" == "Page 4 {{uid}}"
+
+GET {{host}}/api/articles?limit=2&offset=2
+HTTP 200
+[Asserts]
+jsonpath "$.articlesCount" == 5
+jsonpath "$.articles" count == 2
+jsonpath "$.articles[0].title" == "Page 3 {{uid}}"
+jsonpath "$.articles[1].title" == "Page 2 {{uid}}"
+
+GET {{host}}/api/articles?limit=2&offset=4
 HTTP 200
 [Asserts]
 jsonpath "$.articlesCount" == 5
