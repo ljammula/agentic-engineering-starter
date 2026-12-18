@@ -1,0 +1,73 @@
+{
+ "agent": {
+  "model": "claude-sonnet-5-5",
+  "name": "claude-code",
+  "version": "2.1.335"
+ },
+ "concept": "baseline",
+ "label": "review-pilot-reasoning",
+ "tasks": {
+  "orphan-tags": {
+   "runs": [
+    {
+     "agent_seconds": 69.2,
+     "cache_tokens": 172910,
+     "error": null,
+     "input_tokens": 181908,
+     "output_tokens": 1534,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 64.6,
+     "cache_tokens": 177284,
+     "error": null,
+     "input_tokens": 182365,
+     "output_tokens": 1940,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  },
+  "symbol-title-slug": {
+   "runs": [
+    {
+     "agent_seconds": 46.7,
+     "cache_tokens": 74155,
+     "error": null,
+     "input_tokens": 77430,
+     "output_tokens": 949,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 46.8,
+     "cache_tokens": 70288,
+     "error": null,
+     "input_tokens": 77773,
+     "output_tokens": 896,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  }
+ }
+}

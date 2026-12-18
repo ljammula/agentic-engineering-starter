@@ -1,0 +1,69 @@
+diff --git a/api/articles/models.go b/api/articles/models.go
+index 590d6c3..6c59984 100644
+--- a/api/articles/models.go
++++ b/api/articles/models.go
+@@ -171,7 +171,13 @@ func (self *ArticleModel) getComments() error {
+ func getAllTags() ([]TagModel, error) {
+ 	db := common.GetDB()
+ 	var models []TagModel
+-	err := db.Find(&models).Error
++	// Only tags some live article still carries: removing a tag from an article, or deleting
++	// the article, leaves the tag row and its link behind.
++	inUse := db.Table("article_tags").
++		Select("article_tags.tag_model_id").
++		Joins("JOIN article_models ON article_models.id = article_tags.article_model_id").
++		Where("article_models.deleted_at IS NULL")
++	err := db.Where("id IN (?)", inUse).Find(&models).Error
+ 	return models, err
+ }
+ 
+diff --git a/api/articles/unit_test.go b/api/articles/unit_test.go
+index f386ef0..4a5ab5a 100644
+--- a/api/articles/unit_test.go
++++ b/api/articles/unit_test.go
+@@ -141,15 +141,42 @@ func TestArticleModel(t *testing.T) {
+ func TestTagModel(t *testing.T) {
+ 	asserts := assert.New(t)
+ 
+-	// Create a tag
++	// Create a tag on a live article, and one that no article has
+ 	tag := TagModel{Tag: "golang"}
+ 	test_db.Create(&tag)
+ 	asserts.NotEqual(uint(0), tag.ID, "Tag should be created")
++	unused := TagModel{Tag: "unused-tag"}
++	test_db.Create(&unused)
+ 
+-	// Test getAllTags
++	userModel := users.UserModel{Username: "taguser", Email: "tag@example.com", Bio: "tag bio"}
++	test_db.Create(&userModel)
++	articleUserModel := GetArticleUserModel(userModel)
++	article := ArticleModel{
++		Slug:     "tag-model-article",
++		Title:    "Tag Model Article",
++		Author:   articleUserModel,
++		AuthorID: articleUserModel.ID,
++		Tags:     []TagModel{tag},
++	}
++	test_db.Create(&article)
++
++	// Test getAllTags: only tags a live article has
+ 	tags, err := getAllTags()
+ 	asserts.NoError(err, "getAllTags should succeed")
+-	asserts.GreaterOrEqual(len(tags), 1, "Should have at least one tag")
++	names := []string{}
++	for _, t := range tags {
++		names = append(names, t.Tag)
++	}
++	asserts.Contains(names, "golang")
++	asserts.NotContains(names, "unused-tag")
++
++	// Deleting the article drops its tag from the list
++	asserts.NoError(DeleteArticleModel(&ArticleModel{Slug: article.Slug}))
++	tags, err = getAllTags()
++	asserts.NoError(err)
++	for _, t := range tags {
++		asserts.NotEqual("golang", t.Tag)
++	}
+ }
+ 
+ func TestCommentModel(t *testing.T) {

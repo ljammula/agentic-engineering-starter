@@ -1,0 +1,49 @@
+diff --git b/api/articles/models.go a/api/articles/models.go
+index 5bf7cb1..590d6c3 100644
+--- b/api/articles/models.go
++++ a/api/articles/models.go
+@@ -68,7 +68,7 @@ func GetArticleUserModel(userModel users.UserModel) ArticleUserModel {
+ func (article ArticleModel) favoritesCount() uint {
+ 	db := common.GetDB()
+ 	var count int64
+-	db.Unscoped().Model(&FavoriteModel{}).Where(FavoriteModel{
++	db.Model(&FavoriteModel{}).Where(FavoriteModel{
+ 		FavoriteID: article.ID,
+ 	}).Count(&count)
+ 	return uint(count)
+@@ -77,7 +77,7 @@ func (article ArticleModel) favoritesCount() uint {
+ func (article ArticleModel) isFavoriteBy(user ArticleUserModel) bool {
+ 	db := common.GetDB()
+ 	var favorite FavoriteModel
+-	db.Unscoped().Where(FavoriteModel{
++	db.Where(FavoriteModel{
+ 		FavoriteID:   article.ID,
+ 		FavoriteByID: user.ID,
+ 	}).First(&favorite)
+@@ -96,7 +96,7 @@ func BatchGetFavoriteCounts(articleIDs []uint) map[uint]uint {
+ 		Count      uint
+ 	}
+ 	var results []result
+-	db.Unscoped().Model(&FavoriteModel{}).
++	db.Model(&FavoriteModel{}).
+ 		Select("favorite_id, COUNT(*) as count").
+ 		Where("favorite_id IN ?", articleIDs).
+ 		Group("favorite_id").
+@@ -117,7 +117,7 @@ func BatchGetFavoriteStatus(articleIDs []uint, userID uint) map[uint]bool {
+ 	db := common.GetDB()
+ 
+ 	var favorites []FavoriteModel
+-	db.Unscoped().Where("favorite_id IN ? AND favorite_by_id = ?", articleIDs, userID).Find(&favorites)
++	db.Where("favorite_id IN ? AND favorite_by_id = ?", articleIDs, userID).Find(&favorites)
+ 
+ 	statusMap := make(map[uint]bool)
+ 	for _, f := range favorites {
+@@ -223,7 +223,7 @@ func FindManyArticle(tag, author, limit, offset, favorited string) ([]ArticleMod
+ 			}
+ 			query = query.
+ 				Joins("JOIN favorite_models ON favorite_models.favorite_id = article_models.id").
+-				Where("favorite_models.favorite_by_id = ?", articleUserModel.ID)
++				Where("favorite_models.favorite_by_id = ? AND favorite_models.deleted_at IS NULL", articleUserModel.ID)
+ 		}
+ 		return query, true
+ 	}
