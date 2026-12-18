@@ -20,7 +20,8 @@ same 20 tasks, same agent CLI version, same model
   `scripts/measure.sh`, `CODEX_VERSION` in `scripts/measure-codex.sh`); results record it and the model id.
 - **Hidden tests:** a separate container checks only the agent's patch (`tasks/README.md`, "How a run is
   checked"). The agent never sees the task's checks, and nothing it leaves running reaches them.
-- **Size:** 20 tasks x 5 runs per arm; a 5-task pilot first; then a rerun of a 5-task slice must fall inside the
+- **Size:** 20 tasks x 5 runs per arm (four more two-site bug tasks are pre-pr-review's own set, measured on
+  their own; `practices/pre-pr-review/STEP.md`); a 5-task pilot first; then a rerun of a 5-task slice must fall inside the
   recorded spread before a result is published.
 
 ## Metrics, all computed in code

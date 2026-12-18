@@ -1,6 +1,6 @@
 # agentic-engineering-starter
 
-A frozen app, twenty coding tasks with hidden tests, and measured results for the practices in the
+A frozen app, twenty-four coding tasks with hidden tests, and measured results for the practices in the
 [agentic-engineering](https://github.com/ljammula/agentic-engineering) hub's "Engineering with agents" track.
 
 Each practice (repo context, a definition of done, guarded external effects, second-model review, model routing)
@@ -13,7 +13,7 @@ files added. Tests the agent never sees decide whether a task passed.
 |---|---|
 | `app/` | The frozen app: the [RealWorld](https://github.com/realworld-apps/realworld) "Conduit" API in Go (`api/`), its React + TypeScript client (`web/`), and the API contract with its Hurl suite (`spec/`) |
 | `image/` | The Docker image every task starts from (Go, Node, Hurl, the app as one git commit) |
-| `tasks/` | Twenty [Harbor](https://github.com/laude-institute/harbor) tasks in the Terminal-Bench layout; see `tasks/README.md` |
+| `tasks/` | Twenty-four [Harbor](https://github.com/laude-institute/harbor) tasks in the Terminal-Bench layout; see `tasks/README.md` |
 | `taskkit/` | The hidden checks shared by every task (copied into each `tests/lib/`) |
 | `practices/` | One folder per measured practice: the files it adds and `STEP.md`, the steps to do it yourself |
 | `results/` | Per-task results: `results/<practice>/<label>.json` |

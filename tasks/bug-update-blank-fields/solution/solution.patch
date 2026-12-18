@@ -1,0 +1,50 @@
+diff --git a/api/articles/routers.go b/api/articles/routers.go
+index 5a4c860..d8a956d 100644
+--- a/api/articles/routers.go
++++ b/api/articles/routers.go
+@@ -4,6 +4,7 @@ import (
+ 	"errors"
+ 	"net/http"
+ 	"strconv"
++	"strings"
+ 
+ 	"github.com/gin-gonic/gin"
+ 	"github.com/gothinkster/golang-gin-realworld-example-app/common"
+@@ -132,6 +133,20 @@ func ArticleUpdate(c *gin.Context) {
+ 		c.JSON(http.StatusUnprocessableEntity, errs)
+ 		return
+ 	}
++	// A field that is sent must have visible text: whitespace alone counts as blank.
++	for _, f := range []struct {
++		name  string
++		field common.Nullable[string]
++	}{
++		{"title", articleUpdateValidator.Article.Title},
++		{"description", articleUpdateValidator.Article.Description},
++		{"body", articleUpdateValidator.Article.Body},
++	} {
++		if f.field.Set && strings.TrimSpace(f.field.Value) == "" {
++			c.JSON(http.StatusUnprocessableEntity, common.NewErrorMessage(f.name, "can't be blank"))
++			return
++		}
++	}
+ 	// Past validation, every Set field holds a valid value.
+ 	var newTags *[]string
+ 	if f := articleUpdateValidator.Article.TagList; f.Set {
+diff --git a/api/articles/validators.go b/api/articles/validators.go
+index e9c36bf..ef0268d 100644
+--- a/api/articles/validators.go
++++ b/api/articles/validators.go
+@@ -50,9 +50,9 @@ func (s *ArticleModelValidator) Bind(c *gin.Context) error {
+ // clears all tags).
+ type ArticleUpdateValidator struct {
+ 	Article struct {
+-		Title       common.Nullable[string]   `json:"title" binding:"omitnil,min=4"`
+-		Description common.Nullable[string]   `json:"description" binding:"omitnil,max=2048"`
+-		Body        common.Nullable[string]   `json:"body" binding:"omitnil,max=2048"`
++		Title       common.Nullable[string]   `json:"title" binding:"omitnil,required,min=4"`
++		Description common.Nullable[string]   `json:"description" binding:"omitnil,required,max=2048"`
++		Body        common.Nullable[string]   `json:"body" binding:"omitnil,required,max=2048"`
+ 		TagList     common.Nullable[[]string] `json:"tagList" binding:"omitnil,notnull"`
+ 	} `json:"article"`
+ }

@@ -1,0 +1,32 @@
+diff --git a/api/articles/routers.go b/api/articles/routers.go
+index 5a4c860..935093f 100644
+--- a/api/articles/routers.go
++++ b/api/articles/routers.go
+@@ -245,11 +245,7 @@ func ArticleUnfavorite(c *gin.Context) {
+ 
+ func ArticleCommentCreate(c *gin.Context) {
+ 	slug := c.Param("slug")
+-	articleModel, err := FindOneArticle(&ArticleModel{Slug: slug})
+-	if err != nil {
+-		c.JSON(http.StatusNotFound, common.NewErrorMessage("article", "not found"))
+-		return
+-	}
++	articleModel, _ := FindOneArticle(&ArticleModel{Slug: slug})
+ 	commentModelValidator := NewCommentModelValidator()
+ 	if err := commentModelValidator.Bind(c); err != nil {
+ 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
+@@ -298,12 +294,8 @@ func ArticleCommentDelete(c *gin.Context) {
+ 
+ func ArticleCommentList(c *gin.Context) {
+ 	slug := c.Param("slug")
+-	articleModel, err := FindOneArticle(&ArticleModel{Slug: slug})
+-	if err != nil {
+-		c.JSON(http.StatusNotFound, common.NewErrorMessage("article", "not found"))
+-		return
+-	}
+-	err = articleModel.getComments()
++	articleModel, _ := FindOneArticle(&ArticleModel{Slug: slug})
++	err := articleModel.getComments()
+ 	if err != nil {
+ 		c.JSON(http.StatusNotFound, common.NewError("comments", errors.New("Database error")))
+ 		return

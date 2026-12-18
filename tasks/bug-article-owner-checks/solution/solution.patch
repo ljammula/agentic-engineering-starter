@@ -1,0 +1,37 @@
+diff --git b/api/articles/routers.go a/api/articles/routers.go
+index 6872c62..5a4c860 100644
+--- b/api/articles/routers.go
++++ a/api/articles/routers.go
+@@ -117,6 +117,13 @@ func ArticleUpdate(c *gin.Context) {
+ 		c.JSON(http.StatusNotFound, common.NewErrorMessage("article", "not found"))
+ 		return
+ 	}
++	// Check if current user is the author
++	myUserModel := c.MustGet("my_user_model").(users.UserModel)
++	articleUserModel := GetArticleUserModel(myUserModel)
++	if articleModel.AuthorID != articleUserModel.ID {
++		c.JSON(http.StatusForbidden, common.NewErrorMessage("article", "forbidden"))
++		return
++	}
+ 
+ 	articleUpdateValidator := NewArticleUpdateValidator()
+ 	if err := articleUpdateValidator.Bind(c); err != nil {
+@@ -186,11 +193,17 @@ func ArticleUpdate(c *gin.Context) {
+ 
+ func ArticleDelete(c *gin.Context) {
+ 	slug := c.Param("slug")
+-	_, err := FindOneArticle(&ArticleModel{Slug: slug})
++	articleModel, err := FindOneArticle(&ArticleModel{Slug: slug})
+ 	if err != nil {
+ 		c.JSON(http.StatusNotFound, common.NewErrorMessage("article", "not found"))
+ 		return
+ 	}
++	myUserModel := c.MustGet("my_user_model").(users.UserModel)
++	articleUserModel := GetArticleUserModel(myUserModel)
++	if articleModel.AuthorID != articleUserModel.ID {
++		c.JSON(http.StatusForbidden, common.NewErrorMessage("article", "forbidden"))
++		return
++	}
+ 	if err := DeleteArticleModel(&ArticleModel{Slug: slug}); err != nil {
+ 		c.JSON(http.StatusUnprocessableEntity, common.NewError("database", err))
+ 		return
