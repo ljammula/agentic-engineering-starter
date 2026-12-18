@@ -15,7 +15,7 @@ REQUIRED = ("instruction.md", "task.toml", "environment/Dockerfile", "tests/test
             "solution/solution.patch", "tests/lib/common.sh")
 EXECUTABLE = ("tests/test.sh", "solution/solve.sh")
 METADATA = {"kind": {"feature", "bug"}, "area": {"api", "web"}, "difficulty": {"easy", "medium", "hard"}}
-EXPECTED_COUNT = 20
+EXPECTED_COUNT = 24
 
 # The verifier runs in a fresh container built from the same image (separate mode): only the agent's change
 # crosses over, as a patch against the frozen commit, so no agent process or tool edit can touch the checks.

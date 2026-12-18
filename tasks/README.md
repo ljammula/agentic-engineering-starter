@@ -1,6 +1,6 @@
 # Tasks
 
-Twenty [Harbor](https://github.com/laude-institute/harbor) tasks on the frozen app in `app/`, in the
+Twenty-four [Harbor](https://github.com/laude-institute/harbor) tasks on the frozen app in `app/`, in the
 Terminal-Bench layout. Every arm of every practice runs the same tasks.
 
 ## Layout
@@ -88,3 +88,23 @@ A task passes (reward 1) only when every hidden step passes:
 | bug-tag-offset | bug | api | easy |
 | bug-feed-unfollow | bug | api | medium |
 | email-case | feature | api | medium |
+| bug-article-owner-checks | bug | api | medium |
+| bug-comment-missing-article | bug | api | medium |
+| bug-update-blank-fields | bug | api | medium |
+| bug-unfavorite-still-favorited | bug | api | medium |
+
+## Two-site bugs (the review set)
+
+The first twenty tasks are the measured set for every practice. The last four were added to measure
+pre-pr-review, after the bare agent passed nearly every run of the first twenty and left a review nothing to
+catch. Each seeds the same defect in two places; the instruction tells the symptom a user saw on one of them and
+states the rule both must follow. Fixing only the reported place fails the hidden checks:
+
+| Task | Reported | Also broken |
+|---|---|---|
+| bug-article-owner-checks | another user can edit my article | another user can delete it |
+| bug-comment-missing-article | posting a comment to a deleted article succeeds | listing its comments succeeds |
+| bug-update-blank-fields | an empty description saves | empty body and title; whitespace-only values in all three |
+| bug-unfavorite-still-favorited | `favorited` stays true after unfavorite | `favoritesCount` still counts the removed favorite |
+
+Measure them on their own: `scripts/measure.sh tasks baseline <label> <runs> bug-article-owner-checks ...`.
