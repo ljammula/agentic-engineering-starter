@@ -1,0 +1,15 @@
+diff --git a/api/articles/validators.go b/api/articles/validators.go
+index ef0268d..d89ddb2 100644
+--- a/api/articles/validators.go
++++ b/api/articles/validators.go
+@@ -35,6 +35,10 @@ func (s *ArticleModelValidator) Bind(c *gin.Context) error {
+ 		return err
+ 	}
+ 	s.articleModel.Slug = slug.Make(s.Article.Title)
++	if s.articleModel.Slug == "" {
++		// A title with no letters or digits slugifies to "", which no URL can address.
++		s.articleModel.Slug = "article"
++	}
+ 	s.articleModel.Title = s.Article.Title
+ 	s.articleModel.Description = s.Article.Description
+ 	s.articleModel.Body = s.Article.Body

@@ -1,0 +1,22 @@
+diff --git b/api/users/models.go a/api/users/models.go
+index 39f0cae..92581d3 100644
+--- b/api/users/models.go
++++ a/api/users/models.go
+@@ -115,7 +115,7 @@ func (u UserModel) following(v UserModel) error {
+ func (u UserModel) isFollowing(v UserModel) bool {
+ 	db := common.GetDB()
+ 	var follow FollowModel
+-	db.Unscoped().Where(FollowModel{
++	db.Where(FollowModel{
+ 		FollowingID:  v.ID,
+ 		FollowedByID: u.ID,
+ 	}).First(&follow)
+@@ -138,7 +138,7 @@ func (u UserModel) GetFollowings() []UserModel {
+ 	db := common.GetDB()
+ 	var follows []FollowModel
+ 	var followings []UserModel
+-	db.Unscoped().Preload("Following").Where(FollowModel{
++	db.Preload("Following").Where(FollowModel{
+ 		FollowedByID: u.ID,
+ 	}).Find(&follows)
+ 	for _, follow := range follows {
