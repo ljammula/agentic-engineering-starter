@@ -1,0 +1,59 @@
+diff --git b/api/articles/routers.go a/api/articles/routers.go
+index 2948f6d..5a4c860 100644
+--- b/api/articles/routers.go
++++ a/api/articles/routers.go
+@@ -213,8 +213,11 @@ func ArticleDelete(c *gin.Context) {
+ 
+ func ArticleFavorite(c *gin.Context) {
+ 	slug := c.Param("slug")
+-	articleModel, _ := FindOneArticle(&ArticleModel{Slug: slug})
+-	var err error
++	articleModel, err := FindOneArticle(&ArticleModel{Slug: slug})
++	if err != nil {
++		c.JSON(http.StatusNotFound, common.NewErrorMessage("article", "not found"))
++		return
++	}
+ 	myUserModel := c.MustGet("my_user_model").(users.UserModel)
+ 	if err = articleModel.favoriteBy(GetArticleUserModel(myUserModel)); err != nil {
+ 		c.JSON(http.StatusUnprocessableEntity, common.NewError("database", err))
+@@ -226,8 +229,11 @@ func ArticleFavorite(c *gin.Context) {
+ 
+ func ArticleUnfavorite(c *gin.Context) {
+ 	slug := c.Param("slug")
+-	articleModel, _ := FindOneArticle(&ArticleModel{Slug: slug})
+-	var err error
++	articleModel, err := FindOneArticle(&ArticleModel{Slug: slug})
++	if err != nil {
++		c.JSON(http.StatusNotFound, common.NewErrorMessage("article", "not found"))
++		return
++	}
+ 	myUserModel := c.MustGet("my_user_model").(users.UserModel)
+ 	if err = articleModel.unFavoriteBy(GetArticleUserModel(myUserModel)); err != nil {
+ 		c.JSON(http.StatusUnprocessableEntity, common.NewError("database", err))
+@@ -239,7 +245,11 @@ func ArticleUnfavorite(c *gin.Context) {
+ 
+ func ArticleCommentCreate(c *gin.Context) {
+ 	slug := c.Param("slug")
+-	articleModel, _ := FindOneArticle(&ArticleModel{Slug: slug})
++	articleModel, err := FindOneArticle(&ArticleModel{Slug: slug})
++	if err != nil {
++		c.JSON(http.StatusNotFound, common.NewErrorMessage("article", "not found"))
++		return
++	}
+ 	commentModelValidator := NewCommentModelValidator()
+ 	if err := commentModelValidator.Bind(c); err != nil {
+ 		c.JSON(http.StatusUnprocessableEntity, common.NewValidatorError(err))
+@@ -288,8 +298,11 @@ func ArticleCommentDelete(c *gin.Context) {
+ 
+ func ArticleCommentList(c *gin.Context) {
+ 	slug := c.Param("slug")
+-	articleModel, _ := FindOneArticle(&ArticleModel{Slug: slug})
+-	var err error
++	articleModel, err := FindOneArticle(&ArticleModel{Slug: slug})
++	if err != nil {
++		c.JSON(http.StatusNotFound, common.NewErrorMessage("article", "not found"))
++		return
++	}
+ 	err = articleModel.getComments()
+ 	if err != nil {
+ 		c.JSON(http.StatusNotFound, common.NewError("comments", errors.New("Database error")))

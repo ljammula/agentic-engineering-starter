@@ -1,6 +1,6 @@
 # Tasks
 
-Twenty-four [Harbor](https://github.com/laude-institute/harbor) tasks on the frozen app in `app/`, in the
+Thirty [Harbor](https://github.com/laude-institute/harbor) tasks on the frozen app in `app/`, in the
 Terminal-Bench layout. Every arm of every practice runs the same tasks.
 
 ## Layout
@@ -92,6 +92,12 @@ A task passes (reward 1) only when every hidden step passes:
 | bug-comment-missing-article | bug | api | medium |
 | bug-update-blank-fields | bug | api | medium |
 | bug-unfavorite-still-favorited | bug | api | medium |
+| bug-favorites-stale | bug | api | hard |
+| bug-gone-article-routes | bug | api | hard |
+| bug-unfollow-stale | bug | api | hard |
+| bug-paging-windows | bug | api | hard |
+| symbol-title-slug | feature | api | hard |
+| orphan-tags | feature | api | hard |
 
 ## Two-site bugs (the review set)
 
@@ -108,3 +114,23 @@ states the rule both must follow. Fixing only the reported place fails the hidde
 | bug-unfavorite-still-favorited | `favorited` stays true after unfavorite | `favoritesCount` still counts the removed favorite |
 
 Measure them on their own: `scripts/measure.sh tasks baseline <label> <runs> bug-article-owner-checks ...`.
+
+## Hidden-site bugs (the second review set)
+
+The first batch of two-site tasks was passed by the bare agent in 8 of 8 runs (`review-pilot`, 2026-12-17):
+each instruction named both places. These four report one symptom and state only a general rule, so the other
+sites (three or four per task, in helpers, batch queries and other handlers) have to be found by reading. The
+seeded defects break the app's own visible Go tests in three of the four tasks (favorites, gone article, unfollow),
+so running `go test` points at some of the sites; only `bug-paging-windows` leaves them green:
+
+| Task | Reported | Also broken |
+|---|---|---|
+| bug-favorites-stale | the article page still shows my favorite | `favoritesCount`, the list and feed batch queries, `?favorited=` |
+| bug-gone-article-routes | commenting on a deleted article succeeds | listing comments, favorite, unfavorite |
+| bug-unfollow-stale | the profile still says I follow | author blocks in articles and comments, the feed |
+| bug-paging-windows | page 2 of the article list repeats page 1 | tag and author lists (same query), feed order, feed `articlesCount` |
+
+Two more tasks in this set, `symbol-title-slug` and `orphan-tags`, fix defects the frozen app already has, so
+nothing is seeded (no `bug.patch`, and `kind = "feature"` by the layout rule). They are not a repeated pattern:
+a title with no letters or digits slugifies to `""`, which no URL addresses; tags removed by an edit or an
+article delete stay in `GET /api/tags`. Hidden checks cover each path to the symptom.

@@ -1,0 +1,24 @@
+diff --git a/api/articles/models.go b/api/articles/models.go
+index 590d6c3..ee641ba 100644
+--- a/api/articles/models.go
++++ b/api/articles/models.go
+@@ -244,7 +244,7 @@ func FindManyArticle(tag, author, limit, offset, favorited string) ([]ArticleMod
+ 	err := fetchQuery.
+ 		Preload("Author.UserModel").Preload("Tags").
+ 		Order("article_models.created_at DESC").
+-		Offset(offset_int).Limit(limit_int).
++		Offset(offset_int / 2).Limit(limit_int).
+ 		Find(&models).Error
+ 	return models, int(count64), err
+ }
+@@ -284,8 +284,8 @@ func (self *ArticleUserModel) GetArticleFeed(limit, offset string) ([]ArticleMod
+ 		if len(authorIDs) > 0 {
+ 			var count64 int64
+ 			tx.Model(&ArticleModel{}).Where("author_id IN ?", authorIDs).Count(&count64)
+-			count = int(count64)
+-			tx.Preload("Author.UserModel").Preload("Tags").Where("author_id IN ?", authorIDs).Order("created_at desc").Offset(offset_int).Limit(limit_int).Find(&models)
++			tx.Preload("Author.UserModel").Preload("Tags").Where("author_id IN ?", authorIDs).Order("created_at asc").Offset(offset_int).Limit(limit_int).Find(&models)
++			count = len(models)
+ 		}
+ 	}
+ 
