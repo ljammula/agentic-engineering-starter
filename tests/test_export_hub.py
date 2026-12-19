@@ -64,10 +64,9 @@ class ExportHubTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             export_hub.export(self.tmp / "out", "abc", self.results)
 
-    def test_with_arm_needs_baseline(self):
+    def test_unpaired_with_arm_is_skipped(self):
         self.write("repo-context/other.json", result_set({"a": [run(1)]}))
-        with self.assertRaises(SystemExit):
-            export_hub.export(self.tmp / "out", "abc", self.results)
+        self.assertEqual(export_hub.export(self.tmp / "out", "abc", self.results), 0)
 
 
 if __name__ == "__main__":
