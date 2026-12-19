@@ -16,24 +16,31 @@ reviewer is a fresh `codex exec` process in a read-only sandbox, given the instr
 model as the author, so it tests a second reader with fresh context, not a second model. Check: finish a change
 and see a `codex exec` call in the session log.
 
-## How to measure it
+## How it was measured
 
-Not measured yet. On the first twenty tasks the bare agent passed nearly every run, which leaves a review nothing
-to catch (agentic-engineering, `notes/the-arm-must-load-the-practice.md`). The four two-site bug tasks
-(`tasks/README.md`, "Two-site bugs") seed one defect in two places and report only one, so a change that fixes the
-reported place alone fails. A reviewer told to check "other code paths that serve the same behaviour" should catch
-the second.
+Not measurable yet. A review can only show a gain on tasks the bare agent gets wrong, and on every review task tried
+so far it got none wrong:
 
-Spend runs in this order and stop when a step says stop:
+| Tasks (`tasks/README.md`) | Agent | Bare agent passed |
+|---|---|---|
+| The four two-site bugs (`review-pilot`) | Claude Code on Sonnet, 2 runs each | 8 of 8 |
+| The four hidden-site bugs (`review-pilot-hidden`) | Claude Code on Sonnet, 2 runs each | 8 of 8 |
+| `symbol-title-slug`, `orphan-tags` (`review-pilot-reasoning`) | Claude Code on Sonnet, 2 runs each | 4 of 4 |
+| All ten review tasks (`review-haiku`) | Claude Code on Haiku, 2 runs each | 20 of 20 |
 
-1. **Baseline pilot,** 4 tasks x 2 runs, without the practice:
+So no run with the practice was spent (the stop rule below). Results: `results/baseline/review-*.json`. Why the
+first twenty tasks could not show a gain either: agentic-engineering, `notes/the-arm-must-load-the-practice.md`.
+
+To measure it once a task set leaves room, spend runs in this order and stop when a step says stop:
+
+1. **Baseline pilot,** 2 runs per task, without the practice, for example:
    `scripts/measure.sh tasks baseline review-pilot 2 bug-article-owner-checks bug-comment-missing-article bug-update-blank-fields bug-unfavorite-still-favorited`.
-   If 7 or 8 of the 8 runs pass, stop: the tasks are still too easy and the arms cannot differ.
+   If 7 or 8 of the 8 runs pass, stop: the arms cannot differ.
 2. **Both arms,** 3 runs per task on the tasks the pilot failed at least once: `scripts/arm.sh pre-pr-review`, then
    `scripts/measure.sh .arms/pre-pr-review/tasks pre-pr-review review-pilot 3 <tasks>` and the same with `tasks
    baseline`. For Codex, `scripts/measure-codex.sh` with the same arguments.
-3. **Grow only if close.** If the worst "with" run still beats the best "without" run, 3 runs is enough. If the
-   ranges overlap, add 2 runs per arm.
+3. **Grow only if close.** If the worst "with" run beats the best "without" run, 3 runs is enough. If the ranges
+   overlap, add 2 runs per arm.
 
 The main number is defects reaching the final change: finished runs that fail the hidden checks. Report tokens and
 time per run beside it, and check in the "with" logs that the reviewer actually ran.

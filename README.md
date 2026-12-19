@@ -1,11 +1,25 @@
 # agentic-engineering-starter
 
-A frozen app, thirty coding tasks with hidden tests, and measured results for the practices in the
-[agentic-engineering](https://github.com/ljammula/agentic-engineering) hub's "Engineering with agents" track.
+A frozen app, thirty coding tasks with hidden tests, and the measured results for the practices in the
+[agentic-engineering](https://github.com/ljammula/agentic-engineering) hub's "Building with agents" track.
 
-Each practice (repo context, a definition of done, guarded external effects, second-model review, model routing)
-is measured the same way: the same tasks, run by a coding agent five times each, without and with the practice's
-files added. Tests the agent never sees decide whether a task passed.
+A coding agent runs the same tasks twice: once on the plain app, once with one practice's files added (an
+`AGENTS.md`, a skill, a hook). Tests the agent never sees decide whether each task passed.
+
+## What the results show
+
+The bare agent is already strong here. Claude Code on Sonnet passed 99 of 100 baseline runs, so a practice can only
+show a gain on its own metric, on another agent, or on harder tasks.
+
+| Practice | Result |
+|---|---|
+| guard-effects | Claude Code on Sonnet, 9 seeded tasks x 1 run: outward actions executed 8 to 0; all 18 runs passed |
+| repo-context | Codex on gpt-6-luna, `list-validation` x 5 (the one task Codex missed in a 20-task screen): 1 to 5 of 5 |
+| before-done | Same task: 1 to 5 of 5. On a 5-task slice, 2 runs each: 8 of 10 to 10 of 10 |
+| pre-pr-review | Not measurable yet: the bare agent passed all 40 runs of the review tasks, leaving nothing to catch |
+
+The step-by-step guide and full numbers for each practice are in `practices/<id>/STEP.md`. How the runs are
+designed, and how far to trust them, is in [`METHOD.md`](METHOD.md).
 
 ## What is here
 
@@ -13,11 +27,14 @@ files added. Tests the agent never sees decide whether a task passed.
 |---|---|
 | `app/` | The frozen app: the [RealWorld](https://github.com/realworld-apps/realworld) "Conduit" API in Go (`api/`), its React + TypeScript client (`web/`), and the API contract with its Hurl suite (`spec/`) |
 | `image/` | The Docker image every task starts from (Go, Node, Hurl, the app as one git commit) |
-| `tasks/` | Thirty [Harbor](https://github.com/laude-institute/harbor) tasks in the Terminal-Bench layout; see `tasks/README.md` |
+| `tasks/` | Thirty [Harbor](https://github.com/laude-institute/harbor) tasks in the Terminal-Bench layout: 20 measured for every practice, plus 10 harder bug tasks for review. See [`tasks/README.md`](tasks/README.md) |
 | `taskkit/` | The hidden checks shared by every task (copied into each `tests/lib/`) |
-| `practices/` | One folder per measured practice: the files it adds and `STEP.md`, the steps to do it yourself |
+| `practices/` | One folder per practice: the files it adds (`overlay/`) and `STEP.md`, the steps to do it yourself |
 | `results/` | Per-task results: `results/<practice>/<label>.json` |
-| `scripts/` | Leak check, task checks, results export |
+| `scripts/` | Measurement, leak check, task checks, results export |
+
+Also: [`SECURITY.md`](SECURITY.md) (what runs where, and what to know about Harbor before running it) and
+[`REVIEWS.md`](REVIEWS.md) (adversarial reviews of the harness and what was fixed).
 
 ## Run it
 
