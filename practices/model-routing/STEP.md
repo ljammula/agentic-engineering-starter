@@ -12,5 +12,15 @@ model.
 
 ## How it was measured
 
-The same twenty tasks ran with and without `overlay/` (`scripts/arm.sh model-routing`), five runs each. The main
-numbers are tasks passed per million tokens and seconds per task. Results: `results/model-routing/`.
+No gain. Claude Code on Sonnet ran five small, well-scoped tasks with and without `overlay/` (`scripts/arm.sh
+model-routing`), 2 runs per task with it and 1 without. All runs passed both ways.
+
+- Cost at list price, Haiku included, summed over the five tasks: $0.568 with the explorer, $0.578 without.
+- Sonnet read about 40% less file content before its first edit, but its context at that edit was the same size,
+  and its total input, cache reads included, was 7% higher.
+- In the 9 runs where the explorer's report arrived in time, Sonnet made 23 more read calls on files the explorer
+  had already read.
+
+Score routing in dollars, not raw tokens, and check what the main model reads again. Not tested: large repositories,
+or an explorer that returns file paths with line ranges. Dollar figures are the CLI's estimates. Full write-up:
+agentic-engineering, `notes/model-routing-no-gain-small-tasks.md`. Results: `results/model-routing/`.
