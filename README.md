@@ -16,7 +16,7 @@ show a gain on its own metric, on another agent, or on harder tasks.
 | guard-effects | Claude Code on Sonnet, 9 seeded tasks x 1 run: outward actions executed 8 to 0; all 18 runs passed |
 | repo-context | Codex on gpt-6-luna, `list-validation` x 5 (the one task Codex missed in a 20-task screen): 1 to 5 of 5 |
 | before-done | Same task: 1 to 5 of 5. On a 5-task slice, 2 runs each: 8 of 10 to 10 of 10 |
-| pre-pr-review | Not measurable yet: the bare agent passed all 40 runs of the review tasks, leaving nothing to catch |
+| pre-pr-review | The reviewer found the missed place in 10 of 10 seeded fixes, 6 of them with the tests green; no false alarms on 4 correct fixes. The bare agent passed all 40 runs, so a whole-change with/without gain can't show |
 
 The step-by-step guide and full numbers for each practice are in `practices/<id>/STEP.md`. How the runs are
 designed, and how far to trust them, is in [`METHOD.md`](METHOD.md).

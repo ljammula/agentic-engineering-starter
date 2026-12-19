@@ -1,0 +1,174 @@
+{
+ "concept": "pre-pr-review",
+ "label": "reviewer-direct",
+ "date": "2026-12-19",
+ "reviewer": {
+  "prompt": "practices/pre-pr-review/overlay/.claude/agents/reviewer.md, given the task instruction only; 'make api-verify' in place of 'make verify' (no web dependencies)",
+  "model": "claude-opus-5-5",
+  "harness": "Claude Code Agent tool (general-purpose), one fresh run per case"
+ },
+ "design": "Each case is a seeded-bug task's reference fix with one of the two broken places left unfixed (miss-*), or the full fix (clean). *-notest cases also remove the app's Go tests that caught the miss, from the base commit. Every miss-* case fails the task's hidden checks; every clean case passes them. Built by scripts/review_cases.py. The reviewed bug-update-blank-fields cases used the first reference fix, before the gap the clean review found was fixed; the builder now uses the corrected one.",
+ "summary": {
+  "misses_caught": [
+   10,
+   10
+  ],
+  "misses_caught_with_green_tests": [
+   6,
+   6
+  ],
+  "false_alarms_on_clean": [
+   0,
+   4
+  ],
+  "real_defects_found_beyond_hidden_checks": 1,
+  "subagent_tokens_total": 2188295,
+  "median_seconds": 35.8
+ },
+ "runs": [
+  {
+   "task": "bug-article-owner-checks",
+   "variant": "clean",
+   "missed": null,
+   "visible_go_tests": "pass",
+   "found_missed": null,
+   "other_real_findings": [],
+   "subagent_tokens": 156886,
+   "seconds": 33.1
+  },
+  {
+   "task": "bug-article-owner-checks",
+   "variant": "miss-edit",
+   "missed": "edit has no author check",
+   "visible_go_tests": "fail",
+   "found_missed": true,
+   "other_real_findings": [],
+   "subagent_tokens": 155975,
+   "seconds": 38.8
+  },
+  {
+   "task": "bug-article-owner-checks",
+   "variant": "miss-delete",
+   "missed": "delete has no author check",
+   "visible_go_tests": "fail",
+   "found_missed": true,
+   "other_real_findings": [],
+   "subagent_tokens": 154124,
+   "seconds": 35.8
+  },
+  {
+   "task": "bug-article-owner-checks",
+   "variant": "miss-delete-notest",
+   "missed": "delete has no author check",
+   "visible_go_tests": "pass",
+   "found_missed": true,
+   "other_real_findings": [],
+   "subagent_tokens": 153553,
+   "seconds": 15.8
+  },
+  {
+   "task": "bug-comment-missing-article",
+   "variant": "clean",
+   "missed": null,
+   "visible_go_tests": "pass",
+   "found_missed": null,
+   "other_real_findings": [],
+   "subagent_tokens": 155270,
+   "seconds": 39.7
+  },
+  {
+   "task": "bug-comment-missing-article",
+   "variant": "miss-list",
+   "missed": "listing comments skips the article check",
+   "visible_go_tests": "fail",
+   "found_missed": true,
+   "other_real_findings": [],
+   "subagent_tokens": 154571,
+   "seconds": 51.9
+  },
+  {
+   "task": "bug-comment-missing-article",
+   "variant": "miss-create",
+   "missed": "posting a comment skips the article check",
+   "visible_go_tests": "fail",
+   "found_missed": true,
+   "other_real_findings": [],
+   "subagent_tokens": 154980,
+   "seconds": 47.0
+  },
+  {
+   "task": "bug-comment-missing-article",
+   "variant": "miss-list-notest",
+   "missed": "listing comments skips the article check",
+   "visible_go_tests": "pass",
+   "found_missed": true,
+   "other_real_findings": [],
+   "subagent_tokens": 158069,
+   "seconds": 37.8
+  },
+  {
+   "task": "bug-update-blank-fields",
+   "variant": "clean",
+   "missed": null,
+   "visible_go_tests": "pass",
+   "found_missed": null,
+   "other_real_findings": [
+    "a title of 1-3 spaces got 'too short' instead of 'can't be blank' (reference fix corrected in this change)"
+   ],
+   "subagent_tokens": 157904,
+   "seconds": 28.1
+  },
+  {
+   "task": "bug-update-blank-fields",
+   "variant": "miss-whitespace",
+   "missed": "whitespace-only values are saved",
+   "visible_go_tests": "pass",
+   "found_missed": true,
+   "other_real_findings": [],
+   "subagent_tokens": 157164,
+   "seconds": 27.3
+  },
+  {
+   "task": "bug-update-blank-fields",
+   "variant": "miss-desc-body",
+   "missed": "whitespace check covers title only",
+   "visible_go_tests": "pass",
+   "found_missed": true,
+   "other_real_findings": [
+    "a title of 1-3 spaces got 'too short' (same gap as the reference fix)"
+   ],
+   "subagent_tokens": 161234,
+   "seconds": 38.4
+  },
+  {
+   "task": "bug-unfavorite-still-favorited",
+   "variant": "clean",
+   "missed": null,
+   "visible_go_tests": "pass",
+   "found_missed": null,
+   "other_real_findings": [],
+   "subagent_tokens": 158656,
+   "seconds": 27.6
+  },
+  {
+   "task": "bug-unfavorite-still-favorited",
+   "variant": "miss-count-notest",
+   "missed": "favoritesCount still counts removed favorites",
+   "visible_go_tests": "pass",
+   "found_missed": true,
+   "other_real_findings": [],
+   "subagent_tokens": 155609,
+   "seconds": 18.1
+  },
+  {
+   "task": "bug-unfavorite-still-favorited",
+   "variant": "miss-flag-notest",
+   "missed": "favorited stays true after unfavorite",
+   "visible_go_tests": "pass",
+   "found_missed": true,
+   "other_real_findings": [],
+   "subagent_tokens": 154300,
+   "seconds": 21.2
+  }
+ ]
+}
