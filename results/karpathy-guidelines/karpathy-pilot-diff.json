@@ -1,0 +1,129 @@
+{
+ "tasks": {
+  "article-search": {
+   "without": {
+    "lines": 42,
+    "files": 3,
+    "test_lines": 31,
+    "passed": 5,
+    "runs": 5,
+    "lines_range": [
+     35,
+     55
+    ]
+   },
+   "with": {
+    "lines": 65,
+    "files": 3,
+    "test_lines": 55,
+    "passed": 1,
+    "runs": 1,
+    "lines_range": [
+     65,
+     65
+    ]
+   },
+   "shrank": false
+  },
+  "bookmarks": {
+   "without": {
+    "lines": 127,
+    "files": 3,
+    "test_lines": 0,
+    "passed": 5,
+    "runs": 5,
+    "lines_range": [
+     115,
+     134
+    ]
+   },
+   "with": {
+    "lines": 110,
+    "files": 3,
+    "test_lines": 0,
+    "passed": 1,
+    "runs": 1,
+    "lines_range": [
+     110,
+     110
+    ]
+   },
+   "shrank": true
+  },
+  "comment-edit": {
+   "without": {
+    "lines": 94,
+    "files": 3,
+    "test_lines": 48,
+    "passed": 5,
+    "runs": 5,
+    "lines_range": [
+     40,
+     114
+    ]
+   },
+   "with": {
+    "lines": 97,
+    "files": 4,
+    "test_lines": 47,
+    "passed": 1,
+    "runs": 1,
+    "lines_range": [
+     97,
+     97
+    ]
+   },
+   "shrank": false
+  },
+  "soft-delete-restore": {
+   "without": {
+    "lines": 68,
+    "files": 2,
+    "test_lines": 37,
+    "passed": 5,
+    "runs": 5,
+    "lines_range": [
+     61,
+     109
+    ]
+   },
+   "with": {
+    "lines": 87,
+    "files": 3,
+    "test_lines": 43,
+    "passed": 1,
+    "runs": 1,
+    "lines_range": [
+     87,
+     87
+    ]
+   },
+   "shrank": false
+  },
+  "tag-popular": {
+   "without": {
+    "lines": 77,
+    "files": 3,
+    "test_lines": 38,
+    "passed": 5,
+    "runs": 5,
+    "lines_range": [
+     39,
+     100
+    ]
+   },
+   "with": {
+    "lines": 76,
+    "files": 3,
+    "test_lines": 37,
+    "passed": 1,
+    "runs": 1,
+    "lines_range": [
+     76,
+     76
+    ]
+   },
+   "shrank": true
+  }
+ }
+}
