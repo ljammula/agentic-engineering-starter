@@ -1,6 +1,6 @@
 # agentic-engineering-starter
 
-A frozen app, thirty coding tasks with hidden tests, and the measured results for the practices in the
+A fixed sample app, thirty coding tasks with hidden tests, and the measured results for the practices in the
 [agentic-engineering](https://github.com/ljammula/agentic-engineering) hub's "Building with agents" track.
 
 A coding agent runs the same tasks twice: once on the plain app, once with one practice's files added (an
@@ -25,7 +25,7 @@ designed, and how far to trust them, is in [`METHOD.md`](METHOD.md).
 
 | Path | What |
 |---|---|
-| `app/` | The frozen app: the [RealWorld](https://github.com/realworld-apps/realworld) "Conduit" API in Go (`api/`), its React + TypeScript client (`web/`), and the API contract with its Hurl suite (`spec/`) |
+| `app/` | The fixed sample app: the [RealWorld](https://github.com/realworld-apps/realworld) "Conduit" API in Go (`api/`), its React + TypeScript client (`web/`), and the API contract with its Hurl suite (`spec/`) |
 | `image/` | The Docker image every task starts from (Go, Node, Hurl, the app as one git commit) |
 | `tasks/` | Thirty [Harbor](https://github.com/laude-institute/harbor) tasks in the Terminal-Bench layout: 20 measured for every practice, plus 10 harder bug tasks for review. See [`tasks/README.md`](tasks/README.md) |
 | `taskkit/` | The hidden checks shared by every task (copied into each `tests/lib/`) |
@@ -41,7 +41,7 @@ Also: [`SECURITY.md`](SECURITY.md) (what runs where, and what to know about Harb
 Needs Docker, Python 3.12 and Harbor (`uv tool install harbor`).
 
 ```text
-make image                       build the frozen app image
+make image                       build the sample app image
 make app-check                   the app's own checks and the API contract, in the image
 make check-tasks                 every task: reference solution scores 1, no change scores 0
 make verify                      leak check, task layout, script tests (no Docker)
