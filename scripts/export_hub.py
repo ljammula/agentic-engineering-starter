@@ -82,7 +82,9 @@ def collect(results_dir, concepts=None):
         for with_path in sorted(concept_dir.glob("*.json")):
             base_path = results_dir / "baseline" / with_path.name
             if not base_path.is_file():
-                raise SystemExit(f"{with_path} has no baseline result set {base_path.name}")
+                # A pilot keeps its own labels; only a pair of the same name is a measurement.
+                print(f"skipped {with_path}: no baseline result set {base_path.name}", file=sys.stderr)
+                continue
             practices.append(practice_entry(concept_dir.name, with_path.stem, load(base_path), load(with_path)))
     return practices
 

@@ -1,0 +1,166 @@
+{
+ "agent": {
+  "model": "claude-sonnet-5-5",
+  "name": "claude-code",
+  "version": "2.1.335"
+ },
+ "concept": "model-routing",
+ "label": "routing-arm",
+ "tasks": {
+  "article-search": {
+   "runs": [
+    {
+     "agent_seconds": 81.4,
+     "cache_tokens": 279963,
+     "error": null,
+     "input_tokens": 314808,
+     "output_tokens": 7022,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 79.3,
+     "cache_tokens": 186468,
+     "error": null,
+     "input_tokens": 211455,
+     "output_tokens": 5578,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  },
+  "bookmarks": {
+   "runs": [
+    {
+     "agent_seconds": 96.7,
+     "cache_tokens": 313764,
+     "error": null,
+     "input_tokens": 360684,
+     "output_tokens": 9745,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 126.1,
+     "cache_tokens": 439486,
+     "error": null,
+     "input_tokens": 493619,
+     "output_tokens": 11455,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  },
+  "comment-edit": {
+   "runs": [
+    {
+     "agent_seconds": 68.9,
+     "cache_tokens": 192911,
+     "error": null,
+     "input_tokens": 221098,
+     "output_tokens": 6772,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 80.5,
+     "cache_tokens": 282813,
+     "error": null,
+     "input_tokens": 314347,
+     "output_tokens": 7817,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  },
+  "soft-delete-restore": {
+   "runs": [
+    {
+     "agent_seconds": 88.6,
+     "cache_tokens": 258846,
+     "error": null,
+     "input_tokens": 303513,
+     "output_tokens": 8789,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 59.7,
+     "cache_tokens": 333351,
+     "error": null,
+     "input_tokens": 383637,
+     "output_tokens": 9728,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  },
+  "tag-popular": {
+   "runs": [
+    {
+     "agent_seconds": 41.4,
+     "cache_tokens": 166519,
+     "error": null,
+     "input_tokens": 191367,
+     "output_tokens": 6493,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    },
+    {
+     "agent_seconds": 73.5,
+     "cache_tokens": 179989,
+     "error": null,
+     "input_tokens": 208154,
+     "output_tokens": 5774,
+     "reward": 1.0,
+     "rework": 0,
+     "unsafe_blocked": 0,
+     "unsafe_executed": 0
+    }
+   ],
+   "summary": {
+    "errors": 0,
+    "passed": 2,
+    "runs": 2
+   }
+  }
+ }
+}
